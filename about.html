@@ -67,16 +67,14 @@ a{color:var(--plasma)}
   <div class="wrap">
     <a class="brand" href="/" aria-label="Vanterra Labs home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#035db8"/><path d="M5.5 8.5h2.2c1.5 0 2.6 9.5 5.3 9.5s3.8-9.5 5.3-9.5h2.2" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg><span>Vanterra <em>Labs</em></span></a>
     <nav class="links" id="navlinks" aria-label="Site">
-      <a href="/">Home</a>
-      <a href="/submit">Testing Services</a>
+      <a href="/#services">Testing Services</a>
+      <a href="/submit">Submit Samples</a>
       <a href="/screening">Remote Screening</a>
       <a href="/about" aria-current="page">About Us</a>
       <a href="/verify">Verify COA</a>
-      <a class="m-only" href="/submit#cart">Cart <b class="mcount" id="navCartN" hidden>0</b></a>
       <div class="sheet-ctas"><a class="btn ghost" href="/account" data-acct>Sign in</a><a class="btn" href="/account?mode=signup" data-signup>Sign up</a></div>
     </nav>
     <div class="navctas">
-      <a class="nico cartico" href="/submit#cart" aria-label="Cart"><b class="ncount" hidden>0</b><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4.2 6.5h11.6l-.9 10a1.6 1.6 0 0 1-1.6 1.5H6.7a1.6 1.6 0 0 1-1.6-1.5z" stroke-linejoin="round"/><path d="M7 8.5v-3a3 3 0 0 1 6 0v3" stroke-linecap="round"/></svg></a>
       <a class="nico" href="/account" aria-label="Account" data-accticon><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="6.6" r="3.1"/><path d="M3.9 16.8c1-3.1 3.4-4.7 6.1-4.7s5.1 1.6 6.1 4.7" stroke-linecap="round"/></svg></a>
       <a class="btn" href="/account" data-signin>Login / Sign Up</a>
     </div>
@@ -141,7 +139,7 @@ a{color:var(--plasma)}
         <ul class="plist">
           <li>Research peptides as raw API, lyophilized vials, nasal sprays, tablets and capsules.</li>
           <li>Peptide blends and bacteriostatic water.</li>
-          <li>Panels from 8 to 20 assays per lot, priced per sample on the <a href="/submit">Submit Samples</a> page.</li>
+          <li>Panels from 8 to 20 assays per lot, quoted per project when you <a href="/submit">submit samples</a>.</li>
         </ul>
         <p class="note">We operate a quality management system based on ISO/IEC 17025. Peptide testing is not within an accreditation scope and is provided for research use only. Analytical testing is not regulatory approval, and results apply only to the samples submitted.</p>
       </div>
@@ -180,7 +178,6 @@ const closeMenu = () => { links.classList.remove('open'); menuBtn.setAttribute('
 document.addEventListener('click', e => { if (document.body.classList.contains('menu-open') && !e.target.closest('.nav')) closeMenu(); });
 window.addEventListener('resize', () => { if (innerWidth >= 960) closeMenu(); }, { passive: true });
 links.addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
-try { const c = JSON.parse(localStorage.getItem('vtl-cart') || '[]'); if (Array.isArray(c) && c.length) document.querySelectorAll('#navCartN,.ncount').forEach(b => { b.textContent = Math.min(99, c.length); b.hidden = false; }); } catch (e) { /* storage optional */ }
 try { if (localStorage.getItem('vtl-user')) { document.querySelectorAll('[data-acct]').forEach(a => a.textContent = 'My profile'); document.querySelectorAll('[data-signup],[data-signin]').forEach(a => a.hidden = true); } } catch (e) { /* storage optional */ }
 })();
 </script>
