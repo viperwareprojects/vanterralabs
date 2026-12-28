@@ -1,0 +1,10 @@
+{
+  "name": "vanterralabs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vanterra Labs site + serverless API (static pages, Vercel functions)",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0"
+  }
+}

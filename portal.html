@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Operations · Vanterra Labs</title>
+<meta name="description" content="Vanterra Labs operations: orders, lab queues, messages and customers.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Main">
+    <a class="brand" href="#/orders" data-testid="link-brand">Vanterra <em>Labs</em> <span class="brand-sub">Ops</span></a>
+    <nav class="nav-groups" id="sideNav"></nav>
+    <p class="side-foot note">Demo workspace — data is kept in this browser.</p>
+  </aside>
+
+  <div class="content">
+    <header class="phone-bar" id="phoneBar">
+      <button class="hamburger" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menuSheet"><span></span><span></span><span></span></button>
+      <a class="brand" href="#/orders">Vanterra <em>Labs</em></a>
+    </header>
+    <main id="view" class="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<div class="menu-sheet" id="menuSheet" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="menu-sheet-head">
+    <button class="sheet-back" id="menuClose" aria-label="Close menu">&#8249;</button>
+    <span class="brand">Vanterra <em>Labs</em></span>
+  </div>
+  <div id="menuSheetBody"></div>
+</div>
+
+<nav class="tabbar" id="tabbar" aria-label="Main"></nav>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div class="dialog-root" id="dialogRoot"></div>
+
+<script src="portal.js"></script>
+</body>
+</html>

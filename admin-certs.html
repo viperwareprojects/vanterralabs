@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Certificate admin · Vanterra Labs</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --void:#f8fafc; --hull:#ffffff; --hull-2:#f1f5f9; --rim:#e2e8f0; --rim-hi:#cbd5e1;
+  --ink:#0f172a; --ink-2:#5b6b82; --ink-3:#75849b;
+  --plasma:#035db8; --uv:#2b84e0; --pass:#00752d; --flag:#a86708; --fail:#c9213f;
+  --f-display:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif; --f-body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-data:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--void);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin-inline:auto;padding:28px max(20px,env(safe-area-inset-left))}
+h1,h2{font-family:var(--f-display);letter-spacing:-.01em;margin:0}
+h1{font-size:1.5rem}h2{font-size:1.1rem;margin-bottom:12px}
+a{color:var(--plasma)}
+.brand{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em;font-size:1rem;color:var(--ink);text-decoration:none}
+.brand em{font-style:normal;color:var(--plasma)}
+.card{background:var(--hull);border:1px solid var(--rim);border-radius:14px;padding:20px;margin-top:18px}
+label.f{display:grid;gap:5px;font-weight:600;font-size:.86rem;margin-bottom:12px}
+label.f small{font-weight:400;color:var(--ink-3)}
+input,select,textarea{font:inherit;color:inherit;background:var(--void);border:1px solid var(--rim-hi);border-radius:8px;padding:.55em .8em;width:100%}
+textarea{font-family:var(--f-data);font-size:.8rem;min-height:170px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--plasma);outline-offset:1px}
+.btn{font:600 .92rem var(--f-body);display:inline-flex;align-items:center;gap:.5em;padding:.7em 1.5em;border:0;border-radius:8px;cursor:pointer;color:#fff;background:var(--plasma)}
+.btn:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.5;cursor:default;filter:none}
+.btn.ghost{color:var(--ink);background:var(--hull);border:1px solid var(--rim-hi)}
+.btn.sm{padding:.45em .95em;font-size:.78rem}
+.msg{font-family:var(--f-data);font-size:.8rem;min-height:1.3em;margin:10px 0 0;color:var(--ink-2);white-space:pre-wrap;word-break:break-word}
+.msg.bad{color:var(--fail)}
+.msg.good{color:var(--pass)}
+.mono{font-family:var(--f-data);font-size:.78rem}
+.grid2{display:grid;gap:0 22px}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+.pv{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin:4px 0 12px}
+.pv canvas{max-width:190px;border:1px solid var(--rim-hi);border-radius:6px;background:#fff;box-shadow:0 4px 14px rgba(15,23,42,.08)}
+.pv .meta{font-family:var(--f-data);font-size:.74rem;color:var(--ink-2);line-height:1.8}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rim);vertical-align:top}
+th{font-family:var(--f-data);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+td .mono{font-size:.72rem}
+.chip{display:inline-block;font:600 .68rem/1 var(--f-data);letter-spacing:.08em;text-transform:uppercase;padding:.45em .7em;border-radius:999px}
+.chip.valid{background:color-mix(in srgb,var(--pass) 12%,transparent);color:var(--pass)}
+.chip.pending{background:color-mix(in srgb,var(--flag) 14%,transparent);color:var(--flag)}
+.chip.failed{background:color-mix(in srgb,var(--fail) 12%,transparent);color:var(--fail)}
+.chip.superseded{background:var(--hull-2);color:var(--ink-2)}
+.envrow{font-family:var(--f-data);font-size:.76rem;color:var(--ink-2);display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}
+.envrow b{color:var(--pass);font-weight:500}
+.envrow b.off{color:var(--fail)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.note{font-family:var(--f-data);font-size:.68rem;letter-spacing:.06em;color:var(--ink-3);line-height:1.7}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.supnote{background:color-mix(in srgb,var(--flag) 10%,transparent);border:1px solid color-mix(in srgb,var(--flag) 35%,transparent);border-radius:8px;padding:10px 12px;font-size:.84rem;margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+</style>
+<script src="/staffnav.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="/">Vanterra <em>Labs</em></a>
+    <h1>Certificate admin</h1>
+    <button class="btn ghost sm" id="logout" hidden type="button">Lock</button>
+  </div>
+
+  <!-- gate -->
+  <div class="card" id="gate">
+    <h2>Staff sign-in</h2>
+    <p class="note">The certificate console uses your Vanterra Labs staff account — the same Google sign-in as the operations portal. Admin accounts only.</p>
+    <div id="gBtn" style="margin-top:12px"></div>
+    <p class="msg" id="gateMsg" role="status"></p>
+  </div>
+
+  <!-- status -->
+  <div class="card" id="status" hidden>
+    <h2>Configuration</h2>
+    <div class="envrow" id="envRow"></div>
+    <p class="msg" id="statusMsg"></p>
+  </div>
+
+  <!-- issue -->
+  <div class="card" id="issue" hidden>
+    <h2>Issue a certificate</h2>
+    <div class="supnote" id="supNote" hidden>
+      <span>Issuing a <b>replacement</b> for <span class="mono" id="supId"></span> — on success the old report is marked superseded.</span>
+      <button class="btn ghost sm" type="button" id="supCancel">Cancel</button>
+    </div>
+    <form id="issueForm" novalidate>
+      <div class="grid2">
+        <div>
+          <label class="f">Panel
+            <select id="fPanel">
+              <option>8X</option><option>10X</option><option>12X</option><option>15X</option><option selected>20X</option>
+            </select>
+          </label>
+          <label class="f">Certificate PDF <small>max ~3 MB; page 1 becomes the preview image</small>
+            <input id="fPdf" type="file" accept="application/pdf">
+          </label>
+          <div class="pv">
+            <canvas id="pvCanvas" hidden></canvas>
+            <div class="meta" id="pvMeta">No PDF selected. A <a href="/samples/placeholder-coa.pdf" download>placeholder test PDF</a> is available for dry runs.</div>
+          </div>
+        </div>
+        <div>
+          <label class="f">Results (JSON) <small>public — never include customer details</small>
+            <textarea id="fResults" spellcheck="false"></textarea>
+          </label>
+          <button class="btn ghost sm" type="button" id="fTemplate">Insert template</button>
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:.6em;margin:1em 0;font-weight:600;font-size:.85rem">
+        <input type="checkbox" id="fProv" style="width:auto;flex:none;margin:0"> Provision for a reseller (white-label)
+      </label>
+      <div id="provFields" hidden style="border:1px solid var(--rim);border-radius:12px;padding:14px;margin-bottom:12px;display:grid;gap:10px;background:color-mix(in srgb,var(--plasma) 5%,transparent)">
+        <p class="note" style="margin:0">Public on the COA: the reseller's name and lot. Private (admin-only, never shown publicly): the source test and manufacturer lot.</p>
+        <div class="grid2">
+          <label class="f">Reseller business name <small>public</small><input id="fResellerName" autocomplete="off"></label>
+          <label class="f">Reseller lot # <small>public</small><input id="fResellerLot" autocomplete="off"></label>
+          <label class="f">Source test report ID <small>private — a real test, e.g. VTL-…</small><input id="fSourceId" autocomplete="off" spellcheck="false" placeholder="VTL-…"></label>
+          <label class="f">Manufacturer lot # <small>private</small><input id="fSourceLot" autocomplete="off"></label>
+        </div>
+      </div>
+      <p style="margin:10px 0 14px"><button class="btn" id="fSubmit" type="submit">Issue certificate</button></p>
+      <p class="msg" id="fMsg" role="status"></p>
+    </form>
+  </div>
+
+  <!-- reports -->
+  <div class="card" id="reports" hidden>
+    <div class="topbar"><h2>Reports</h2><button class="btn ghost sm" id="rRefresh" type="button">Refresh</button></div>
+    <p class="msg" id="rMsg"></p>
+    <div style="overflow-x:auto">
+      <table id="rTable">
+        <thead><tr><th>Report</th><th>Panel</th><th>Status</th><th>Created</th><th>Links</th><th>Actions</th></tr></thead>
+        <tbody id="rBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(() => { 'use strict';
+const $ = s => document.querySelector(s);
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+const hdrs = extra => Object.assign({}, extra || {});   /* cookies carry the session; no password header */
+
+/* ---------- gate: site Google admin session (no separate password) ---------- */
+async function loadConfig() {
+  const r = await fetch('/api/admin/login', { method: 'POST', credentials: 'include' });
+  if (r.status === 401 || r.status === 403) return { ok: false, status: r.status };
+  if (!r.ok) return { ok: false, msg: 'Server error (' + r.status + ').' };
+  return { ok: true, data: await r.json() };
+}
+function showGate(msg, clientId) {
+  $('#gate').hidden = false;
+  $('#status').hidden = $('#issue').hidden = $('#reports').hidden = true;
+  $('#logout').hidden = true;
+  if (msg) { $('#gateMsg').textContent = msg; $('#gateMsg').className = 'msg' + (clientId ? '' : ' bad'); }
+  if (clientId && !$('#gBtn').childElementCount) {
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.defer = true;
+    s.onload = () => {
+      google.accounts.id.initialize({
+        client_id: clientId, ux_mode: 'popup',
+        callback: resp => {
+          $('#gateMsg').textContent = 'Signing in…'; $('#gateMsg').className = 'msg';
+          fetch('/api/auth/google', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ credential: resp.credential }) })
+            .then(r => r.ok ? location.reload() : r.json().then(d => Promise.reject(d.error)).catch(() => Promise.reject('failed')))
+            .catch(err => { $('#gateMsg').textContent = err === 'suspended' ? 'This account has been suspended.' : 'Sign-in failed — please try again.'; $('#gateMsg').className = 'msg bad'; });
+        }
+      });
+      google.accounts.id.renderButton($('#gBtn'), { type: 'standard', theme: 'outline', size: 'large', shape: 'pill', width: 280, text: 'signin_with' });
+    };
+    document.head.appendChild(s);
+  }
+}
+async function gate() {
+  let me = null;
+  try { me = await (await fetch('/api/auth/me', { credentials: 'include' })).json(); } catch { me = null; }
+  if (!me) { showGate('Could not reach the auth service. Refresh to try again.'); return; }
+  if (!me.user) { showGate('Sign in with your staff Google account to open the certificate console.', me.configured ? me.clientId : null); if (!me.configured) $('#gateMsg').textContent = 'Google sign-in is not configured on this deployment.'; return; }
+  if (me.user.role !== 'admin') { showGate('Signed in as ' + me.user.email + ' — this console is limited to admin staff.'); return; }
+  const r = await loadConfig();
+  if (!r.ok) { showGate(r.msg || 'This account is not authorized for the certificate console.'); return; }
+  showApp(r.data);
+}
+function showApp(data) {
+  $('#gate').hidden = true;
+  $('#status').hidden = $('#issue').hidden = $('#reports').hidden = false;
+  $('#logout').hidden = false;
+  const env = data.env || {};
+  $('#envRow').innerHTML = Object.keys(env).map(k =>
+    `<span>${k}: <b class="${env[k] ? '' : 'off'}">${env[k] ? 'set' : 'MISSING'}</b></span>`).join('');
+  loadReports();
+}
+$('#logout').addEventListener('click', () => {
+  fetch('/api/auth/signout', { method: 'POST', credentials: 'include' }).catch(() => {}).finally(() => location.reload());
+});
+gate();
+
+/* ---------- PDF preview (pdf.js renders page 1 → PNG in the browser) ---------- */
+function toB64(buf) {
+  const bytes = new Uint8Array(buf); let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+let pdfB64 = null, pngB64 = null;
+$('#fPdf').addEventListener('change', async () => {
+  const file = $('#fPdf').files[0];
+  pdfB64 = pngB64 = null;
+  const meta = $('#pvMeta'), cv = $('#pvCanvas');
+  cv.hidden = true;
+  if (!file) { meta.textContent = 'No PDF selected.'; return; }
+  if (file.size > 3_000_000) { meta.textContent = 'PDF too large (max ~3 MB for upload).'; return; }
+  try {
+    meta.textContent = 'Rendering page 1…';
+    const buf = await file.arrayBuffer();
+    pdfB64 = toB64(buf);
+    const doc = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
+    const page = await doc.getPage(1);
+    const scale = 1200 / page.getViewport({ scale: 1 }).width;
+    const vp = page.getViewport({ scale });
+    cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+    await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+    cv.hidden = false;
+    const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+    const pbuf = await blob.arrayBuffer();
+    pngB64 = toB64(pbuf);
+    const sha = await crypto.subtle.digest('SHA-256', buf);
+    const hex = Array.from(new Uint8Array(sha), b => b.toString(16).padStart(2, '0')).join('');
+    meta.innerHTML = `PDF ${(file.size / 1024).toFixed(0)} KB · PNG ${(pbuf.byteLength / 1024).toFixed(0)} KB<br>SHA-256 ${hex.slice(0, 16)}…`;
+  } catch (err) {
+    pdfB64 = pngB64 = null;
+    meta.textContent = 'Could not read that PDF: ' + (err && err.message || err);
+  }
+});
+
+/* ---------- issue ---------- */
+$('#fTemplate').addEventListener('click', () => {
+  $('#fResults').value = JSON.stringify({
+    compound: 'BPC-157', strength_mg: 10, lot: 'VTL-XXXXXX',
+    assays: [
+      { test: 'Identity (LC-MS)', result: '1419.7 Da — matches', pass: true },
+      { test: 'Purity (RP-HPLC, 214 nm)', result: '99.2 area%', spec: '≥ 98.0 area%', pass: true },
+      { test: 'Net peptide content', result: '9.94 mg · 99.4% of label', spec: '90–110%', pass: true },
+      { test: 'Bacterial endotoxins', result: '< 0.05 EU/mg', spec: '< 10 EU/mg', pass: true }
+    ]
+  }, null, 2);
+});
+let supersedes = null;
+function setSupersedes(id) {
+  supersedes = id || null;
+  $('#supNote').hidden = !supersedes;
+  if (supersedes) { $('#supId').textContent = supersedes; $('#issue').scrollIntoView({ behavior: 'smooth' }); }
+}
+$('#supCancel').addEventListener('click', () => setSupersedes(null));
+
+$('#fProv').addEventListener('change', () => { $('#provFields').hidden = !$('#fProv').checked; });
+/* a "Provision" button in the table prefills the source and opens the form */
+function startProvision(sourceId) {
+  $('#fProv').checked = true; $('#provFields').hidden = false;
+  $('#fSourceId').value = sourceId || '';
+  $('#issue').scrollIntoView({ behavior: 'smooth' });
+  $('#fResellerName').focus();
+}
+
+$('#issueForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('#fMsg'); msg.className = 'msg';
+  let results;
+  try { results = JSON.parse($('#fResults').value); } catch { msg.textContent = 'Results is not valid JSON.'; msg.className = 'msg bad'; return; }
+  if (!pdfB64 || !pngB64) { msg.textContent = 'Choose a PDF first (the page-1 preview must finish rendering).'; msg.className = 'msg bad'; return; }
+  const body = { panel: $('#fPanel').value, results, pdfBase64: pdfB64, pngBase64: pngB64, supersedes };
+  if ($('#fProv').checked) {
+    const rn = $('#fResellerName').value.trim(), rl = $('#fResellerLot').value.trim(), sid = $('#fSourceId').value.trim().toUpperCase();
+    if (!rn || !rl || !sid) { msg.textContent = 'Provisioning needs reseller name, reseller lot, and a source test report ID.'; msg.className = 'msg bad'; return; }
+    Object.assign(body, { kind: 'provisioned', reseller_name: rn, reseller_lot: rl, source_report_id: sid, source_lot: $('#fSourceLot').value.trim() });
+  }
+  $('#fSubmit').disabled = true;
+  msg.textContent = 'Issuing…';
+  try {
+    const r = await fetch('/api/admin/issue', {
+      method: 'POST',
+      headers: hdrs({ 'content-type': 'application/json' }),
+      body: JSON.stringify(body),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (r.ok && data.ok) {
+      msg.textContent = `Issued ${data.report.report_id}.`;
+      msg.className = 'msg good';
+      setSupersedes(null);
+      $('#issueForm').reset(); $('#provFields').hidden = true; pdfB64 = pngB64 = null; $('#pvCanvas').hidden = true;
+      $('#pvMeta').textContent = 'No PDF selected.';
+    } else {
+      msg.textContent = 'Failed: ' + (data.error || r.status);
+      msg.className = 'msg bad';
+    }
+  } catch (err) {
+    msg.textContent = 'Network error: ' + err; msg.className = 'msg bad';
+  }
+  $('#fSubmit').disabled = false;
+  loadReports();
+});
+
+/* ---------- reports table ---------- */
+async function loadReports() {
+  const r = await fetch('/api/admin/reports', { headers: hdrs() }).catch(() => null);
+  if (!r || !r.ok) { $('#rMsg').textContent = 'Could not load reports.'; $('#rMsg').className = 'msg bad'; return; }
+  const { reports } = await r.json();
+  $('#rMsg').textContent = reports.length ? '' : 'No reports yet.';
+  const tb = $('#rBody'); tb.textContent = '';
+  for (const rep of reports) {
+    const tr = document.createElement('tr');
+    const links = [
+      `<a href="/verify?id=${rep.report_id}" target="_blank" rel="noopener">verify</a>`,
+      `<a href="/api/certificate?id=${rep.report_id}" target="_blank" rel="noopener">pdf</a>`,
+    ].join(' · ');
+    const acts = [
+      rep.status === 'valid' ? `<button class="btn ghost sm" data-sup="${rep.report_id}">Supersede</button>` : '',
+      rep.status === 'valid' ? `<button class="btn ghost sm" data-prov="${rep.report_id}">Provision</button>` : '',
+    ].filter(Boolean).join(' ');
+    const esc = s => String(s == null ? '' : s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    /* lineage shown to admins only: forward (→ replaced by), back (↩ replaces),
+       and, for white-label COAs, the reseller branding + the private source test */
+    const lineage = [
+      rep.superseded_by ? `<br><span class="note">→ replaced by ${esc(rep.superseded_by)}</span>` : '',
+      rep.supersedes ? `<br><span class="note">↩ replaces ${esc(rep.supersedes)}</span>` : '',
+      rep.kind === 'provisioned'
+        ? `<br><span class="note" style="color:var(--plasma)">white-label · ${esc(rep.reseller_name)} · lot ${esc(rep.reseller_lot)}</span>`
+          + (rep.source_report_id ? `<br><span class="note">from source ${esc(rep.source_report_id)}${rep.source_lot ? ' · mfr lot ' + esc(rep.source_lot) : ''}</span>` : '')
+        : '',
+    ].join('');
+    tr.innerHTML = `
+      <td><span class="mono">${rep.report_id}</span>${lineage}</td>
+      <td>${rep.panel}</td>
+      <td><span class="chip ${rep.status}">${rep.status}</span></td>
+      <td class="mono">${String(rep.created_at).slice(0, 10)}</td>
+      <td>${links}</td><td class="actions">${acts}</td>`;
+    tb.append(tr);
+  }
+}
+$('#rRefresh').addEventListener('click', loadReports);
+$('#rBody').addEventListener('click', e => {
+  const sup = e.target.closest('[data-sup]');
+  const prov = e.target.closest('[data-prov]');
+  if (sup) { setSupersedes(sup.dataset.sup); return; }
+  if (prov) { startProvision(prov.dataset.prov); }
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/capabilities",
+      "destination": "/submit",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "verify", "value": "(?<rid>.+)" }],
+      "destination": "/verify?id=:rid",
+      "permanent": false
+    }
+  ]
+}

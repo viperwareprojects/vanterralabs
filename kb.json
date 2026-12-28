@@ -1,0 +1,144 @@
+{
+ "_comment": "Digital Screening knowledge base. Add or edit compounds freely — the screening page and the AI both read this file. Fields: expect (what a correct vial looks like), color (expected solution/powder color family: blue | white | clear | amber-liquid | any), lightSensitive (true = should ship in amber glass), redFlags (compound-specific warnings), notes (extra context shown to the user).",
+ "generic": {
+  "redFlags": [
+   "Collapsed, melted or shrunken lyophilized cake — possible moisture ingress or bad freeze-dry",
+   "Yellow or brown tint on a peptide that should be white — possible oxidation or degradation",
+   "Visible particles, fibers or specks in a reconstituted solution",
+   "Cloudy or hazy solution when it should be clear",
+   "Cracked glass, missing or loose crimp seal, damaged stopper",
+   "No lot number or expiry printed on the label"
+  ],
+  "disclaimer": "This is an automated visual screening, not a certificate of analysis. Appearance cannot confirm identity, purity or sterility — only laboratory testing can. Research use only.",
+  "cake": {
+   "benign": "A cake broken into chunks and loose powder is almost always mechanical, not chemical: a brittle cake got knocked around in shipping or handling. On its own it is a cosmetic defect and usually does not affect potency or purity. White, sharp-edged, dry fragments with loose fines at the bottom or dusted on the walls are what a properly dried but fragile cake looks like after it fractures.",
+   "whyFragile": [
+    "Low solids: a small amount of peptide with little or no bulking agent (mannitol, trehalose, glycine) makes a weak cake",
+    "Brittle excipient: crystalline mannitol cakes fracture easily",
+    "Shrinkage: the cake pulled away from the glass during drying, so it is free to rattle around",
+    "Rough transit: vibration, drops, or vials shipped loose or on their side"
+   ],
+   "realProblems": [
+    "Collapse or meltback: a shrunken, glassy, sticky or gummy mass - the product got too warm in primary drying or picked up moisture",
+    "Discoloration: yellowing or browning",
+    "Clumping: powder that looks wet or stuck together rather than free-flowing",
+    "Lost vacuum: a loose crimp or stopper lets moisture in over time"
+   ]
+  }
+ },
+ "compounds": {
+  "GHK-Cu": {
+   "expect": "Distinctly blue — the copper complex gives both the lyophilized cake and the reconstituted solution a clear blue color.",
+   "color": "blue",
+   "lightSensitive": false,
+   "redFlags": [
+    "A colorless or white GHK-Cu vial is a major red flag — the copper is missing or it is not GHK-Cu",
+    "Green or murky tint instead of clean blue can indicate contamination or degradation"
+   ],
+   "notes": "Blue intensity scales with concentration; pale blue after dilution is normal."
+  },
+  "NAD+": {
+   "expect": "White to slightly off-white powder or clear solution, supplied in amber glass.",
+   "color": "white",
+   "lightSensitive": true,
+   "redFlags": [
+    "NAD+ is UV/light-sensitive — if it did not arrive in an amber vial or opaque packaging, potency may already be compromised",
+    "Yellow or brown discoloration suggests degradation"
+   ],
+   "notes": "Also heat-sensitive; reputable vendors ship it cold or with desiccant."
+  },
+  "BPC-157": {
+   "expect": "White lyophilized cake or powder; crystal-clear, colorless solution once reconstituted.",
+   "color": "white",
+   "lightSensitive": false,
+   "redFlags": [
+    "Any color tint in powder or solution",
+    "Cloudiness after reconstitution that does not clear with gentle swirling"
+   ],
+   "notes": ""
+  },
+  "TB-500": {
+   "expect": "White lyophilized powder; clear colorless solution.",
+   "color": "white",
+   "lightSensitive": false,
+   "redFlags": [
+    "Color tint or haze"
+   ],
+   "notes": ""
+  },
+  "Semaglutide": {
+   "expect": "White lyophilized cake; clear, colorless solution after reconstitution.",
+   "color": "white",
+   "lightSensitive": false,
+   "redFlags": [
+    "Cloudy or gel-like solution — GLP-1 analogs can aggregate; do not use a hazy vial",
+    "Any color tint"
+   ],
+   "notes": "Aggregation is a known failure mode — clarity matters more than usual here."
+  },
+  "Tirzepatide": {
+   "expect": "White lyophilized cake; clear, colorless solution after reconstitution.",
+   "color": "white",
+   "lightSensitive": false,
+   "redFlags": [
+    "Cloudiness or visible aggregates after reconstitution",
+    "Any color tint"
+   ],
+   "notes": ""
+  },
+  "Retatrutide": {
+   "expect": "White lyophilized cake; clear, colorless solution after reconstitution.",
+   "color": "white",
+   "lightSensitive": false,
+   "redFlags": [
+    "Cloudiness, aggregates or any color tint"
+   ],
+   "notes": ""
+  },
+  "Melanotan II": {
+   "expect": "White to off-white powder; clear to very faintly tinted solution.",
+   "color": "white",
+   "lightSensitive": true,
+   "redFlags": [
+    "Strong yellow/brown color — MT-II discolors as it degrades",
+    "Prolonged light exposure degrades it; amber glass or opaque storage is preferred"
+   ],
+   "notes": ""
+  },
+  "Ipamorelin": {
+   "expect": "White lyophilized powder; clear colorless solution.",
+   "color": "white",
+   "lightSensitive": false,
+   "redFlags": [
+    "Color tint or haze"
+   ],
+   "notes": ""
+  },
+  "PT-141": {
+   "expect": "White to off-white lyophilized powder; clear colorless solution.",
+   "color": "white",
+   "lightSensitive": false,
+   "redFlags": [
+    "Strong discoloration or haze"
+   ],
+   "notes": ""
+  },
+  "Bacteriostatic water": {
+   "expect": "Crystal clear, completely colorless, zero visible particulates.",
+   "color": "clear",
+   "lightSensitive": false,
+   "redFlags": [
+    "Any cloudiness, floaters or particles — discard immediately",
+    "A damaged or non-intact seal on a multi-dose vial"
+   ],
+   "notes": "Clarity is the entire test here; bacteriostatic water has no excuse to look anything but perfect."
+  },
+  "Not sure / other": {
+   "expect": "Most research peptides should be a white lyophilized cake or clear colorless solution unless the compound has a known color (for example copper peptides are blue).",
+   "color": "any",
+   "lightSensitive": false,
+   "redFlags": [],
+   "notes": "Pick the closest compound if you know it — the screening gets much more specific."
+  }
+ }
+}

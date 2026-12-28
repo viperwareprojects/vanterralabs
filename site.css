@@ -1,0 +1,79 @@
+/* Vanterra Labs — shared public-site chrome: type, buttons, header, footer.
+   Loaded after each page's own <style>, which supplies the colour tokens. */
+body{background:linear-gradient(180deg,#fff 0,#fff 120px,#e9f1fa 620px,#fff 1250px) no-repeat,#fff;letter-spacing:-.01em}
+h1,h2,h3,.h1,.h2{font-weight:600;letter-spacing:-.02em;line-height:1.18}
+.h1{font-size:clamp(1.9rem,4vw,2.6rem)}
+.h1 .grad,.grad{background:none;color:var(--plasma);-webkit-text-fill-color:currentColor}
+.tag{display:inline-flex;align-items:center;gap:.6em;font-size:.78rem;font-weight:600;letter-spacing:0;text-transform:none;color:var(--plasma);background:#eff6ff;border:1px solid #cfe1f5;border-radius:999px;padding:.35em .95em;justify-self:start}
+.head .tag,.center .tag{justify-self:center}
+.note,.flabel,.badges{letter-spacing:0}
+.note{font-size:.78rem}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+
+.btn{border-radius:8px;letter-spacing:-.01em}
+.btn:hover{filter:none;background:var(--plasma-deep)}
+.btn.ghost{border:1px solid #dbe3ed}
+.btn.ghost:hover{background:#f3f7fc}
+
+/* header */
+.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid transparent}
+.nav .wrap{position:relative;max-width:1088px;display:flex;align-items:center;gap:16px;height:var(--nav-h)}
+.brand{display:inline-flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font:600 1.06rem/1 var(--f-display);letter-spacing:-.02em;white-space:nowrap}
+.brand em{font-style:normal;color:var(--plasma)}
+.brand svg{flex:none}
+.links{display:none}
+.links a{color:#475569;text-decoration:none;font-weight:500}
+.navctas{display:flex;gap:8px;align-items:center;margin-left:auto}
+.navctas .btn{padding:.62em 1.15em;font-size:.86rem}
+.nico{position:relative;width:38px;height:38px;border-radius:8px;display:grid;place-items:center;color:#475569;flex:none}
+.nico svg{width:19px;height:19px}
+.nico:hover{background:#eff6ff;color:var(--plasma)}
+/* the account icon stands in for the login button once signed in */
+.navctas [data-accticon]{display:none}
+.navctas:has([data-signin][hidden]) [data-accticon]{display:grid}
+.ncount{position:absolute;top:0;right:-2px;min-width:16px;height:16px;border-radius:999px;background:var(--plasma);color:#fff;font:600 10px/16px var(--f-body);text-align:center;padding:0 4px}
+.mcount{display:inline-block;min-width:17px;border-radius:999px;background:var(--plasma);color:#fff;font:600 10px/17px var(--f-body);text-align:center;padding:0 5px;margin-left:.5em}
+.menu{flex:none;width:42px;height:42px;background:none;border:0;border-radius:8px;cursor:pointer;padding:0;position:relative}
+.menu span{position:absolute;left:12px;right:12px;height:2px;border-radius:2px;background:var(--ink);transition:transform .25s,opacity .2s,top .25s}
+.menu span:nth-child(1){top:14px}
+.menu span:nth-child(2){top:20px}
+.menu span:nth-child(3){top:26px}
+.menu[aria-expanded="true"] span:nth-child(1){top:20px;transform:rotate(45deg)}
+.menu[aria-expanded="true"] span:nth-child(2){opacity:0}
+.menu[aria-expanded="true"] span:nth-child(3){top:20px;transform:rotate(-45deg)}
+.sheet-ctas{display:none}
+@media(min-width:960px){
+  .menu,.links .m-only{display:none}
+  .links{display:flex;align-items:center;gap:26px;position:absolute;left:50%;transform:translateX(-50%)}
+  .links a{font-size:.88rem;padding:6px 0;white-space:nowrap}
+  .links a:hover,.links a[aria-current]{color:var(--plasma)}
+}
+@media(max-width:959px){
+  .navctas .btn{display:none}
+  /* the blur would trap the fixed sheet inside the bar, so the bar goes solid while it is open */
+  body.menu-open .nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff}
+  body.menu-open .nav .brand,body.menu-open .navctas,body.menu-open .menu{position:relative;z-index:46}
+  .links.open{display:flex;flex-direction:column;position:fixed;inset:0;height:100dvh;z-index:45;background:#fff;padding:calc(var(--nav-h) + 12px) 20px 24px;overflow:auto}
+  .links.open>a{display:flex;align-items:center;justify-content:space-between;padding:18px 2px;border-bottom:1px solid var(--rim);font-size:1.05rem;color:var(--ink)}
+  .links.open>a .mcount{margin-right:auto}
+  .links.open .sheet-ctas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto;padding-top:20px}
+  .links.open .sheet-ctas .btn{color:#fff}
+  .links.open .sheet-ctas .btn.ghost{color:var(--ink)}
+}
+
+/* footer */
+footer{border:0;margin:0;padding:64px 20px 40px;background:linear-gradient(180deg,rgba(233,241,250,0),#e9f1fa 45%,#fff)}
+footer .fcard{max-width:1024px;margin-inline:auto;background:rgba(255,255,255,.86);border:1px solid #fff;border-radius:16px;box-shadow:0 20px 60px -30px rgba(15,60,110,.28);padding:clamp(24px,4vw,40px)}
+footer .fgrid{display:grid;gap:32px}
+footer .fabout{display:grid;gap:14px;align-content:start;max-width:44ch}
+footer p{margin:0;color:var(--ink-2);font-size:.84rem;line-height:1.6;max-width:none}
+footer nav{display:grid;grid-template-columns:repeat(3,auto);gap:24px clamp(24px,5vw,60px);justify-content:start}
+footer nav div{display:grid;gap:11px;align-content:start}
+footer nav b{font-size:.76rem;font-weight:600;letter-spacing:.02em;color:var(--ink)}
+footer nav a{color:var(--ink-2);font:500 .84rem var(--f-body);letter-spacing:0;text-transform:none;text-decoration:none}
+footer nav a:hover{color:var(--plasma)}
+footer .fbase{margin-top:32px;padding-top:20px;border-top:1px solid #cddcec;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer .fbase p{font-size:.76rem}
+@media(min-width:800px){footer .fgrid{grid-template-columns:1fr auto}}
+@media(max-width:479px){footer nav{grid-template-columns:repeat(2,auto)}}
+@media print{body.print-coa .nav,body.print-coa footer{display:none!important}}

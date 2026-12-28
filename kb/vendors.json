@@ -1,0 +1,51 @@
+{
+  "_readme": "Origin knowledge base for remote screening. One entry per company: the domains its labels and QR codes point to, how its lot numbers look, and what the company publicly claims about its products. claims[] holds full display sentences and every one must be phrased as the vendor's claim, never as a verified fact. lots{} compiles per-lot notes as they accumulate (lot number -> {vendor, firstSeen, notes}).",
+  "vendors": [
+    {
+      "id": "direct-peptides",
+      "name": "Direct Peptides",
+      "domains": ["directpeptides.com"],
+      "lotPattern": "^DPS-\\d{5,9}$",
+      "lotHint": "Direct Peptides lot numbers look like DPS-#######, printed under the QR code.",
+      "claims": ["Direct Peptides claims their products are Lyophilized in the United States."],
+      "notes": "Label QR codes link to directpeptides.com/coa for certificate lookup."
+    },
+    {
+      "id": "peptide-sciences",
+      "name": "Peptide Sciences",
+      "domains": ["peptidesciences.com"],
+      "claims": []
+    },
+    {
+      "id": "core-peptides",
+      "name": "Core Peptides",
+      "domains": ["corepeptides.com"],
+      "claims": []
+    },
+    {
+      "id": "biotech-peptides",
+      "name": "BioTech Peptides",
+      "domains": ["biotechpeptides.com"],
+      "claims": []
+    },
+    {
+      "id": "swiss-chems",
+      "name": "Swiss Chems",
+      "domains": ["swisschems.is"],
+      "claims": []
+    },
+    {
+      "id": "limitless-life",
+      "name": "Limitless Life Nootropics",
+      "domains": ["limitlesslifenootropics.com"],
+      "claims": []
+    },
+    {
+      "id": "amino-asylum",
+      "name": "Amino Asylum",
+      "domains": ["aminoasylum.shop"],
+      "claims": []
+    }
+  ],
+  "lots": {}
+}

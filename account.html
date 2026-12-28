@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account · Vanterra Labs</title>
+<meta name="description" content="Sign in to Vanterra Labs to keep testing requests, lot history and certificates in one place.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --void:#f8fafc; --hull:#ffffff; --hull-2:#f1f5f9; --rim:#e2e8f0; --rim-hi:#cbd5e1;
+  --ink:#0f172a; --ink-2:#5b6b82; --ink-3:#75849b;
+  --plasma:#035db8; --plasma-deep:#024a93; --uv:#2b84e0; --pass:#00752d; --flag:#a86708; --fail:#c9213f;
+  --f-display:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-data:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --nav-h:60px;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:radial-gradient(42% 30% at 12% 18%,rgba(255,255,255,.55),transparent 70%),radial-gradient(40% 28% at 88% 55%,rgba(255,255,255,.4),transparent 70%),var(--void);background-attachment:fixed;color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{width:100%;max-width:860px;margin-inline:auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+@media(min-width:720px){.wrap{padding-inline:32px}}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;line-height:1.08;margin:0;letter-spacing:-.015em;text-wrap:balance}
+.h1{font-size:clamp(2.1rem,5vw,3.4rem)}
+p{margin:0}
+a{color:var(--plasma)}
+.lede{font-size:clamp(1rem,1.2vw,1.1rem);color:var(--ink-2);max-width:60ch}
+.tag{font-family:var(--f-data);font-size:.72rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--plasma);display:inline-flex;align-items:center;gap:.7em}
+.tag::before{content:"";width:18px;height:1px;background:currentColor}
+.note{font-family:var(--f-data);font-size:.68rem;letter-spacing:.08em;color:var(--ink-3);line-height:1.7}
+:focus-visible{outline:2px solid var(--plasma);outline-offset:3px}
+[hidden]{display:none!important}
+.btn{font-family:var(--f-body);font-weight:600;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center;gap:.6em;padding:.85em 1.7em;border:0;cursor:pointer;color:#fff;background:var(--plasma);text-decoration:none;border-radius:999px;transition:filter .2s,transform .15s;white-space:nowrap;flex:none}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{color:var(--ink);background:var(--hull);border:1px solid var(--rim-hi)}
+
+.head{padding-block:48px 4px}
+.head .h1{margin:10px 0 12px}
+.grid{display:grid;gap:18px;padding-block:24px 72px}
+@media(min-width:860px){.grid{grid-template-columns:1.1fr .9fr;align-items:start}}
+.card{background:var(--hull);border:1px solid var(--rim);border-radius:20px;padding:24px;position:relative;display:grid;gap:14px}
+.flabel{font-family:var(--f-data);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+label{display:grid;gap:6px;font-size:.9rem;color:var(--ink-2)}
+input[type="text"],input[type="email"],input[type="password"]{font-family:var(--f-body);font-size:1rem;color:var(--ink);background:var(--hull);border:1px solid var(--rim-hi);border-radius:12px;padding:.7em .9em;width:100%}
+input:focus{border-color:var(--plasma);outline:none}
+.linkish{background:none;border:0;padding:0;font-family:var(--f-body);font-size:.85rem;color:var(--plasma);cursor:pointer;text-decoration:underline;text-underline-offset:3px;justify-self:start}
+.linkish:hover{filter:brightness(1.15)}
+.msg{font-family:var(--f-data);font-size:.8rem;color:var(--ink-2);min-height:1.2em}
+.msg.bad{color:var(--fail)}
+.gslot{min-height:44px;display:flex;align-items:center}
+.or{display:flex;align-items:center;gap:12px;color:var(--ink-3);font-family:var(--f-data);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--rim)}
+.rolechip{font-family:var(--f-data);font-size:.62rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;border-radius:999px;padding:3px 10px;background:color-mix(in srgb,var(--plasma) 10%,transparent);color:var(--plasma);vertical-align:3px;margin-left:8px}
+.rolechip.admin{background:color-mix(in srgb,var(--pass) 12%,transparent);color:var(--pass)}
+.ava img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.who{display:flex;gap:14px;align-items:center}
+.ava{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--plasma),var(--uv));color:#fff;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:1.4rem;flex:none}
+.who h2{font-size:1.3rem;overflow-wrap:anywhere}
+.who .since{font-family:var(--f-data);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:1px;background:var(--rim);border:1px solid var(--rim);border-radius:14px;overflow:hidden}
+.stats div{background:var(--hull);padding:12px 14px;display:grid;gap:2px}
+.stats b{font-family:var(--f-display);font-size:1.2rem}
+.stats span{font-family:var(--f-data);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.plist{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.plist li{padding-left:22px;position:relative;color:var(--ink-2);font-size:.93rem}
+.plist li::before{content:"";position:absolute;left:2px;top:.6em;width:8px;height:8px;background:var(--plasma);transform:rotate(45deg)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cartbox{background:var(--hull-2);border-radius:14px;padding:14px 16px;font-size:.92rem;color:var(--ink-2)}
+.cartbox b{color:var(--ink)}
+</style>
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Vanterra Labs home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#035db8"/><path d="M5.5 8.5h2.2c1.5 0 2.6 9.5 5.3 9.5s3.8-9.5 5.3-9.5h2.2" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg><span>Vanterra <em>Labs</em></span></a>
+    <nav class="links" id="navlinks" aria-label="Site">
+      <a href="/">Home</a>
+      <a href="/submit">Testing Services</a>
+      <a href="/screening">Remote Screening</a>
+      <a href="/about">About Us</a>
+      <a href="/verify">Verify COA</a>
+      <a class="m-only" href="/submit#cart">Cart <b class="mcount" id="navCartN" hidden>0</b></a>
+      <div class="sheet-ctas"><a class="btn ghost" href="/account" data-acct>Sign in</a><a class="btn" href="/account?mode=signup" data-signup>Sign up</a></div>
+    </nav>
+    <div class="navctas">
+      <a class="nico cartico" href="/submit#cart" aria-label="Cart"><b class="ncount" hidden>0</b><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4.2 6.5h11.6l-.9 10a1.6 1.6 0 0 1-1.6 1.5H6.7a1.6 1.6 0 0 1-1.6-1.5z" stroke-linejoin="round"/><path d="M7 8.5v-3a3 3 0 0 1 6 0v3" stroke-linecap="round"/></svg></a>
+      <a class="nico" href="/account" aria-label="Account" data-accticon><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="6.6" r="3.1"/><path d="M3.9 16.8c1-3.1 3.4-4.7 6.1-4.7s5.1 1.6 6.1 4.7" stroke-linecap="round"/></svg></a>
+      <a class="btn" href="/account" data-signin>Login / Sign Up</a>
+    </div>
+    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap head">
+    <p class="tag">Client account</p>
+    <h1 class="h1" id="accTitle">Sign in.</h1>
+    <p class="lede" id="accLede">One place for your testing requests, lot history and certificates as they are issued.</p>
+  </div>
+
+  <div class="wrap grid">
+    <section class="card" id="signin" aria-label="Sign in">
+      <div id="gWrap" style="display:grid;gap:14px" hidden>
+        <p class="flabel" id="gLabel">Continue with Google</p>
+        <div class="gslot" id="gBtn" aria-label="Sign in with Google"></div>
+        <span class="msg" id="gMsg" role="status"></span>
+      </div>
+      <div class="or" id="orSep" hidden>or</div>
+      <form id="pwForm" novalidate style="display:grid;gap:14px" hidden>
+        <p class="flabel" id="pwLabel">Sign in with email</p>
+        <label for="pw-name" id="pwNameRow" hidden>Name (optional)<input type="text" id="pw-name" autocomplete="name"></label>
+        <label for="pw-email">Email<input type="email" id="pw-email" autocomplete="email" placeholder="you@company.com"></label>
+        <label for="pw-pass">Password<input type="password" id="pw-pass" autocomplete="current-password" minlength="8"></label>
+        <div class="row">
+          <button class="btn" type="submit" id="pwSubmit">Sign in</button>
+          <span class="msg" id="pwMsg" role="status"></span>
+        </div>
+        <button class="linkish" type="button" id="pwToggle">New here? Create an account</button>
+      </form>
+      <p class="note" id="authNote" hidden>One account, two levels: everyone starts as a <b>client</b>; lab staff emails are elevated to <b>admin</b> and sign in with Google. Signing in with Google for the first time creates your account.</p>
+      <form id="siForm" novalidate style="display:grid;gap:14px" hidden>
+        <p class="flabel">Device-only preview</p>
+        <label for="si-email">Email<input type="email" id="si-email" autocomplete="email" placeholder="you@company.com"></label>
+        <label for="si-name">Name (optional)<input type="text" id="si-name" autocomplete="name"></label>
+        <div class="row">
+          <button class="btn" type="submit">Continue</button>
+          <span class="msg" id="siMsg" role="status"></span>
+        </div>
+        <p class="note">Account sign-in isn't configured on this deployment yet, so your profile is kept on this device only — no password is required and nothing is sent to a server.</p>
+      </form>
+    </section>
+
+    <section class="card" id="profile" hidden aria-label="My profile">
+      <div class="who">
+        <span class="ava" id="pAva">?</span>
+        <div>
+          <h2 id="pName">—<span class="rolechip" id="pRole" hidden>client</span></h2>
+          <span class="since" id="pSince"></span>
+        </div>
+      </div>
+      <div class="stats">
+        <div><b id="sCart">0</b><span>items in cart</span></div>
+        <div><b id="sLots">0</b><span>lots queued</span></div>
+        <div><b id="sEst">$0</b><span>estimated</span></div>
+        <div><b id="sDepth">20X</b><span>preferred panel</span></div>
+      </div>
+      <div class="cartbox" id="pCart">Your testing cart is empty. Build one on the <a href="/submit">Submit Samples</a> page.</div>
+      <div class="row">
+        <a class="btn ghost" href="/portal" id="adminLink" hidden>Operations portal</a>
+      </div>
+      <div class="row" style="justify-content:space-between">
+        <span class="note">Certificates issued to this email will appear here once the portal is live.</span>
+        <button class="btn ghost" id="signout" type="button" style="font-size:.82rem;padding:.6em 1.2em">Sign out</button>
+      </div>
+    </section>
+
+    <aside class="card" aria-label="What your account holds">
+      <h3 style="font-size:1.15rem">What your account holds</h3>
+      <ul class="plist">
+        <li>Testing requests and quotations, with their current status.</li>
+        <li>Lot history across submissions, searchable by report ID.</li>
+        <li>Certificates of analysis as PDFs the moment they are issued.</li>
+        <li>Your saved panel depth and billing details for faster requests.</li>
+      </ul>
+      <p class="note">Results stay tied to the submitting account and are never shared.</p>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <div class="fcard">
+    <div class="fgrid">
+      <div class="fabout">
+        <a class="brand" href="/"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#035db8"/><path d="M5.5 8.5h2.2c1.5 0 2.6 9.5 5.3 9.5s3.8-9.5 5.3-9.5h2.2" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg><span>Vanterra <em>Labs</em></span></a>
+        <p>Analytical testing for research-use-only materials. Results apply to the samples submitted and do not constitute approval for human or veterinary use.</p>
+      </div>
+      <nav aria-label="Footer">
+        <div><b>Services</b><a href="/submit">Submit Samples</a><a href="/screening">Remote Screening</a><a href="/simulator">Simulator</a></div>
+        <div><b>Results</b><a href="/verify">Verify COA</a><a href="/account">Account</a></div>
+        <div><b>Company</b><a href="/about">About Us</a><a href="/#process">How It Works</a><a href="/#faq">FAQ</a></div>
+      </nav>
+    </div>
+    <div class="fbase"><p>© 2026 Vanterra Labs. For research use only.</p></div>
+  </div>
+</footer>
+
+<script>
+(() => { 'use strict';
+const $ = s => document.querySelector(s);
+
+/* nav */
+const menuBtn = $('#menu'), links = $('#navlinks');
+menuBtn.addEventListener('click', () => { const open = links.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', open); document.body.classList.toggle('menu-open', open); });
+try { const c = JSON.parse(localStorage.getItem('vtl-cart') || '[]'); if (Array.isArray(c) && c.length) document.querySelectorAll('#navCartN,.ncount').forEach(b => { b.textContent = Math.min(99, c.length); b.hidden = false; }); } catch (e) { /* storage optional */ }
+const closeMenu = () => { links.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); document.body.classList.remove('menu-open'); };
+document.addEventListener('click', e => { if (document.body.classList.contains('menu-open') && !e.target.closest('.nav')) closeMenu(); });
+window.addEventListener('resize', () => { if (innerWidth >= 960) closeMenu(); }, { passive: true });
+links.addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
+
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage optional */ } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { /* storage optional */ } }
+};
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* estimated $/sample per test type, matching the capabilities catalog; null = quoted */
+const TYPE_PRICE = { purity: 215, identity: 215, endotoxin: 180, metals: 105, sterility: 290, full: 790 };
+const TYPE_NAME = { purity: 'Purity & Quantitation', identity: 'Identity Confirmation', endotoxin: 'Endotoxin', metals: 'Heavy Metals', sterility: 'Sterility', solvents: 'Residual Solvents', full: 'Full Panel', 8: '8X', 10: '10X', 12: '12X', 15: '15X', 20: '20X' };
+
+function renderProfile(u) {
+  if (u && u.role === 'admin' && !new URLSearchParams(location.search).has('profile')) { location.replace('/portal'); return; }
+  $('#signin').hidden = true; $('#profile').hidden = false;
+  $('#accTitle').textContent = 'My profile.';
+  $('#accLede').textContent = 'Your requests, lots and certificates, tied to ' + u.email + '.';
+  document.querySelectorAll('[data-acct]').forEach(a => a.textContent = 'My profile');
+  document.querySelectorAll('[data-signup],[data-signin]').forEach(a => a.hidden = true);
+  if (u.picture) { $('#pAva').innerHTML = ''; const img = document.createElement('img'); img.src = u.picture; img.alt = ''; img.referrerPolicy = 'no-referrer'; $('#pAva').appendChild(img); }
+  else $('#pAva').textContent = (u.name || u.email)[0].toUpperCase();
+  const nameNode = $('#pName').firstChild; nameNode.textContent = u.name || u.email;
+  const chip = $('#pRole');
+  if (u.role) { chip.hidden = false; chip.textContent = u.role; chip.classList.toggle('admin', u.role === 'admin'); }
+  $('#adminLink').hidden = u.role !== 'admin';
+  $('#pSince').textContent = (u.role === 'admin' ? 'Lab staff · since ' : 'Client since ') + u.since;
+  const raw = store.get('vtl-cart') || [];
+  const cart = Array.isArray(raw) ? raw.filter(i => i && typeof i.n === 'string') : [];
+  const lots = cart.reduce((n, i) => n + (i.q || 1), 0);
+  const est = cart.reduce((n, i) => n + (TYPE_PRICE[i.t] || 0) * (i.q || 1), 0);
+  const anyQuoted = cart.some(i => TYPE_PRICE[i.t] == null);
+  $('#sCart').textContent = cart.length;
+  $('#sLots').textContent = lots;
+  $('#sEst').textContent = '$' + est.toLocaleString() + (anyQuoted ? '+' : '');
+  let depth = 20; try { const d = +localStorage.getItem('vtl-depth'); if (d) depth = d; } catch (e) { /* default */ }
+  $('#sDepth').textContent = depth + 'X';
+  if (cart.length) {
+    $('#pCart').innerHTML = '<b>In your cart:</b> ' + cart.map(i =>
+      esc(i.n + (i.s ? ' ' + i.s : '') + ' × ' + (i.q || 1) + ' lot' + ((i.q || 1) > 1 ? 's' : '') + (TYPE_NAME[i.t] ? ' (' + TYPE_NAME[i.t] + ')' : ''))
+    ).join(' · ') + ' — <a href="/submit">review and request</a>.';
+  }
+}
+
+/* --- auth --- */
+let signupMode = new URLSearchParams(location.search).get('mode') === 'signup';
+let remoteAuth = false;   // true once the server session is the source of truth
+let passwordAuth = false; // true when /api/auth/password is available
+let gReady = false;       // true once the Google Identity script is initialized
+
+function signedOutCopy() {
+  $('#accTitle').textContent = signupMode ? 'Create your account.' : 'Sign in.';
+  $('#accLede').textContent = signupMode
+    ? 'Sign up and your requests, lot history and certificates will collect in one place.'
+    : 'One place for your testing requests, lot history and certificates as they are issued.';
+}
+
+/* sync every sign-in/sign-up label with the current mode */
+function applyMode() {
+  signedOutCopy();
+  $('#pwLabel').textContent = signupMode ? 'Sign up with email' : 'Sign in with email';
+  $('#pwNameRow').hidden = !signupMode;
+  $('#pw-pass').setAttribute('autocomplete', signupMode ? 'new-password' : 'current-password');
+  $('#pwSubmit').textContent = signupMode ? 'Create account' : 'Sign in';
+  $('#pwToggle').textContent = signupMode ? 'Already have an account? Sign in' : 'New here? Create an account';
+  if (gReady) renderGoogleBtn();
+  else $('#gLabel').textContent = signupMode ? 'Sign up with Google' : 'Sign in with Google';
+}
+
+function mirror(u) { store.set('vtl-user', u); } // nav state on other pages reads this
+
+function onGoogleCredential(resp) {
+  const msg = $('#gMsg'); msg.classList.remove('bad'); msg.textContent = 'Signing in…';
+  fetch('/api/auth/google', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ credential: resp.credential })
+  }).then(r => r.ok ? r.json() : r.json().then(d => Promise.reject(d.error)).catch(e => Promise.reject(e)))
+    .then(d => { msg.textContent = ''; remoteAuth = true; mirror(d.user); renderProfile(d.user); })
+    .catch(err => { msg.textContent = err === 'suspended' ? 'This account has been suspended. Contact the lab if you think that’s a mistake.' : 'Sign-in failed — please try again.'; msg.classList.add('bad'); });
+}
+
+function renderGoogleBtn() {
+  $('#gBtn').innerHTML = '';
+  $('#gLabel').textContent = signupMode ? 'Sign up with Google' : 'Sign in with Google';
+  google.accounts.id.renderButton($('#gBtn'), {
+    type: 'standard', theme: 'outline', size: 'large', shape: 'pill', width: 280,
+    text: signupMode ? 'signup_with' : 'signin_with'
+  });
+}
+
+function showGoogle(clientId) {
+  $('#gWrap').hidden = false;
+  if (gReady) { renderGoogleBtn(); return; }
+  const s = document.createElement('script');
+  s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.defer = true;
+  s.onload = () => {
+    google.accounts.id.initialize({ client_id: clientId, callback: onGoogleCredential, ux_mode: 'popup' });
+    gReady = true;
+    renderGoogleBtn();
+  };
+  s.onerror = () => { const m = $('#gMsg'); m.textContent = 'Could not load Google sign-in.'; m.classList.add('bad'); };
+  document.head.appendChild(s);
+}
+
+/* shows whichever server auth methods are available; falls back to the device-only form */
+function showSignedOutAuth() {
+  if (!gClientId && !passwordAuth) { fallbackLocal(); return; }
+  if (gClientId) showGoogle(gClientId);
+  $('#pwForm').hidden = !passwordAuth;
+  $('#orSep').hidden = !(gClientId && passwordAuth);
+  $('#authNote').hidden = false;
+  applyMode();
+}
+
+signedOutCopy();
+let gClientId = null;
+fetch('/api/auth/me').then(r => r.ok ? r.json() : Promise.reject()).then(me => {
+  if (me.configured && me.clientId) gClientId = me.clientId;
+  passwordAuth = Boolean(me.passwordAuth);
+  if (me.user) { remoteAuth = true; mirror(me.user); renderProfile(me.user); return; }
+  store.del('vtl-user'); // server says signed out — drop any stale mirror
+  showSignedOutAuth();
+  if (me.suspended && (gClientId || passwordAuth)) {
+    const m = $(gClientId ? '#gMsg' : '#pwMsg');
+    m.textContent = 'This account has been suspended. Contact the lab if you think that’s a mistake.'; m.classList.add('bad');
+  }
+}).catch(fallbackLocal);
+
+/* email + password */
+const PW_ERRORS = {
+  invalid_credentials: 'Wrong email or password.',
+  account_exists: 'That email already has an account — sign in instead.',
+  google_account: 'That email signs in with Google — use the Google button above.',
+  admin_google_only: 'Lab staff accounts sign in with Google.',
+  too_many_attempts: 'Too many attempts — try again in 15 minutes.',
+  weak_password: 'Password must be at least 8 characters.',
+  suspended: 'This account has been suspended. Contact the lab if you think that’s a mistake.',
+  not_configured: 'Email sign-in isn’t available right now.'
+};
+
+$('#pwToggle').addEventListener('click', () => { signupMode = !signupMode; $('#pwMsg').textContent = ''; applyMode(); });
+
+$('#pwForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const msg = $('#pwMsg'); msg.classList.remove('bad');
+  const email = $('#pw-email').value.trim().toLowerCase();
+  const password = $('#pw-pass').value;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Enter a valid email address.'; msg.classList.add('bad'); $('#pw-email').focus(); return; }
+  if (password.length < 8) { msg.textContent = PW_ERRORS.weak_password; msg.classList.add('bad'); $('#pw-pass').focus(); return; }
+  const btn = $('#pwSubmit'); btn.disabled = true;
+  msg.textContent = signupMode ? 'Creating your account…' : 'Signing in…';
+  fetch('/api/auth/password', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ action: signupMode ? 'signup' : 'signin', email, password, name: $('#pw-name').value.trim() })
+  }).then(r => r.json().then(d => r.ok ? d : Promise.reject(d.error)).catch(err => r.ok ? Promise.reject('error') : Promise.reject(err)))
+    .then(d => { msg.textContent = ''; remoteAuth = true; mirror(d.user); renderProfile(d.user); })
+    .catch(err => { msg.textContent = PW_ERRORS[err] || 'Something went wrong — please try again.'; msg.classList.add('bad'); })
+    .finally(() => { btn.disabled = false; });
+});
+
+/* device-only fallback, used only when Google auth isn't configured or /api is unreachable */
+function fallbackLocal() {
+  const u0 = store.get('vtl-user');
+  if (u0 && u0.email) { renderProfile(u0); return; }
+  $('#siForm').hidden = false;
+}
+
+$('#siForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const email = $('#si-email').value.trim().toLowerCase(), msg = $('#siMsg');
+  msg.classList.remove('bad');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Enter a valid email address.'; msg.classList.add('bad'); $('#si-email').focus(); return; }
+  const u = { email, name: $('#si-name').value.trim(), since: new Date().toISOString().slice(0, 10) };
+  store.set('vtl-user', u);
+  renderProfile(u);
+});
+
+$('#signout').addEventListener('click', () => {
+  if (remoteAuth) fetch('/api/auth/signout', { method: 'POST' }).catch(() => { /* cookie clear is best-effort */ });
+  store.del('vtl-user');
+  remoteAuth = false;
+  signupMode = false;
+  $('#profile').hidden = true; $('#signin').hidden = false;
+  $('#pw-pass').value = '';
+  if (gClientId || passwordAuth) showSignedOutAuth();
+  else $('#siForm').hidden = false;
+  signedOutCopy();
+  document.querySelectorAll('[data-acct]').forEach(a => a.textContent = 'Sign in');
+  document.querySelectorAll('[data-signup],[data-signin]').forEach(a => a.hidden = false);
+});
+})();
+</script>
+</body>
+</html>

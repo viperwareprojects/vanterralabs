@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulator · Vanterra Labs</title>
+<meta name="description" content="Hide a defect in a simulated peptide sample and see which panel depth detects it. A purity-only analysis addresses one defect class of twenty.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --void:#f8fafc; --hull:#ffffff; --hull-2:#f1f5f9; --rim:#e2e8f0; --rim-hi:#cbd5e1;
+  --ink:#0f172a; --ink-2:#5b6b82; --ink-3:#75849b;
+  --plasma:#035db8; --plasma-deep:#024a93; --uv:#2b84e0; --pass:#00752d; --flag:#a86708; --fail:#c9213f;
+  --f-display:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-data:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --nav-h:60px;
+  --phos:#07ba53; --spectrum:linear-gradient(90deg,#024a93,#035db8,#2b84e0);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(42% 30% at 12% 18%,rgba(255,255,255,.55),transparent 70%),radial-gradient(40% 28% at 88% 55%,rgba(255,255,255,.4),transparent 70%),var(--void);background-attachment:fixed;color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{width:100%;max-width:1100px;margin-inline:auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+@media(min-width:720px){.wrap{padding-inline:32px}}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;line-height:1.08;margin:0;letter-spacing:-.015em;text-wrap:balance}
+.h1{font-size:clamp(2.1rem,5vw,3.4rem)}
+p{margin:0}
+a{color:var(--plasma)}
+.lede{font-size:clamp(1rem,1.2vw,1.1rem);color:var(--ink-2);max-width:62ch}
+.tag{font-family:var(--f-data);font-size:.72rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--plasma);display:inline-flex;align-items:center;gap:.7em}
+.tag::before{content:"";width:18px;height:1px;background:currentColor}
+.note{font-family:var(--f-data);font-size:.68rem;letter-spacing:.08em;color:var(--ink-3);line-height:1.7}
+:focus-visible{outline:2px solid var(--plasma);outline-offset:3px}
+.btn{font-family:var(--f-body);font-weight:600;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center;gap:.6em;padding:.85em 1.7em;border:0;cursor:pointer;color:#fff;background:var(--plasma);text-decoration:none;border-radius:999px;transition:filter .2s,transform .15s;white-space:nowrap;flex:none}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(1px)}
+.btn.sm{padding:.6em 1.2em;font-size:.8rem}
+.btn.ghost{color:var(--ink);background:var(--hull);border:1px solid var(--rim-hi)}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.cut{position:relative;isolation:isolate;background:var(--edge,var(--rim));border-radius:var(--cut)}
+.cut::before{content:"";position:absolute;inset:1px;z-index:-1;background:var(--fill,var(--hull));border-radius:calc(var(--cut) - 1px)}
+.cut:focus-visible{outline:none;--edge:var(--ink)}
+.keep{text-transform:none}
+.head{padding-block:48px 10px}
+.head .h1{margin:10px 0 12px}
+.simwrap{padding-block:22px 72px}
+.scope canvas{width:100%;display:block;background:var(--void);border:1px solid var(--rim)}
+/* simulator */
+.sim{display:grid;gap:20px}
+@media(min-width:1000px){.sim{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:start}}
+.sim-controls{--cut:20px;padding:22px;display:grid;gap:20px;min-width:0}
+@media(min-width:1000px){.sim-controls{position:sticky;top:calc(var(--nav-h) + env(safe-area-inset-top,0px) + 16px)}}
+.flabel{font-family:var(--f-data);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{--cut:8px;font-family:var(--f-data);font-size:.74rem;letter-spacing:.03em;color:var(--ink-2);border:0;cursor:pointer;padding:.55em .85em}
+.chip:hover{--edge:var(--rim-hi)}
+.chip[aria-checked="true"]{--edge:var(--plasma);--fill:color-mix(in srgb,var(--plasma) 14%,var(--hull));color:var(--ink)}
+.chip.defect[aria-checked="true"]{--edge:var(--flag);--fill:color-mix(in srgb,var(--flag) 13%,var(--hull))}
+.sim-out{--cut:20px;--edge:var(--rim-hi);padding:22px;display:grid;gap:16px;min-width:0;scroll-margin-top:calc(var(--nav-h) + env(safe-area-inset-top,0px) + 12px)}
+.scope{position:relative}
+.scope canvas{height:172px}
+.scope .now{position:absolute;left:10px;top:8px;right:10px;font-family:var(--f-data);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);pointer-events:none}
+.runlog{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.runlog li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 10px;background:color-mix(in srgb,var(--hull-2) 55%,transparent);font-size:.88rem;position:relative;overflow:hidden}
+.runlog .n{font-family:var(--f-data);color:var(--ink-3);font-size:.72rem}
+.runlog .nm{color:var(--ink);min-width:0}
+.runlog .nm small{display:block;color:var(--ink-3);font-family:var(--f-data);font-size:.72rem;min-height:1.5em}
+.runlog .st{font-family:var(--f-data);font-size:.64rem;letter-spacing:.12em;padding:.25em .6em;border:1px solid currentColor;color:var(--ink-3)}
+.runlog li[data-s="pass"] .st{color:var(--pass)}
+.runlog li[data-s="flag"] .st{color:var(--flag);background:color-mix(in srgb,var(--flag) 12%,transparent)}
+.runlog li[data-s="flag"] .nm small{color:var(--flag)}
+.runlog li[data-s="run"] .st{color:var(--plasma)}
+.runlog li[data-s="run"]::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--spectrum);transform-origin:left;animation:fillbar var(--dur,.5s) linear forwards}
+@keyframes fillbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.verdict{--cut:14px;padding:16px 18px;display:grid;gap:10px;align-content:start;min-height:9.5rem}
+.verdict[data-v="missed"]{--edge:var(--flag)}.verdict[data-v="caught"]{--edge:var(--pass)}.verdict[data-v="clean"]{--edge:var(--plasma)}.verdict[data-v="run"]{--edge:var(--rim-hi)}
+.verdict h3{font-size:1.3rem;line-height:1.12}
+.verdict p{color:var(--ink-2);font-size:.95rem}
+.ladder{display:flex;flex-wrap:wrap;gap:6px}
+.ladder span{font-family:var(--f-data);font-size:.64rem;letter-spacing:.1em;padding:.3em .6em;border:1px solid var(--rim);color:var(--ink-3)}
+.ladder .hit{color:var(--pass);border-color:color-mix(in srgb,var(--pass) 50%,transparent)}
+.ladder .miss{color:var(--flag);border-color:color-mix(in srgb,var(--flag) 50%,transparent)}
+.ladder .cur{background:color-mix(in srgb,currentColor 14%,transparent)}
+
+@media(min-width:1000px){
+  .runlog .nm{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+</style>
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Vanterra Labs home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#035db8"/><path d="M5.5 8.5h2.2c1.5 0 2.6 9.5 5.3 9.5s3.8-9.5 5.3-9.5h2.2" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg><span>Vanterra <em>Labs</em></span></a>
+    <nav class="links" id="navlinks" aria-label="Site">
+      <a href="/">Home</a>
+      <a href="/submit">Testing Services</a>
+      <a href="/screening">Remote Screening</a>
+      <a href="/about">About Us</a>
+      <a href="/verify">Verify COA</a>
+      <a class="m-only" href="/submit#cart">Cart <b class="mcount" id="navCartN" hidden>0</b></a>
+      <div class="sheet-ctas"><a class="btn ghost" href="/account" data-acct>Sign in</a><a class="btn" href="/account?mode=signup" data-signup>Sign up</a></div>
+    </nav>
+    <div class="navctas">
+      <a class="nico cartico" href="/submit#cart" aria-label="Cart"><b class="ncount" hidden>0</b><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4.2 6.5h11.6l-.9 10a1.6 1.6 0 0 1-1.6 1.5H6.7a1.6 1.6 0 0 1-1.6-1.5z" stroke-linejoin="round"/><path d="M7 8.5v-3a3 3 0 0 1 6 0v3" stroke-linecap="round"/></svg></a>
+      <a class="nico" href="/account" aria-label="Account" data-accticon><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="6.6" r="3.1"/><path d="M3.9 16.8c1-3.1 3.4-4.7 6.1-4.7s5.1 1.6 6.1 4.7" stroke-linecap="round"/></svg></a>
+      <a class="btn" href="/account" data-signin>Login / Sign Up</a>
+    </div>
+    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap head">
+    <p class="tag">Simulator</p>
+    <h1 class="h1">Defect detection by panel depth.</h1>
+    <p class="lede">Select a compound, introduce a single defect, and run the sample through a chosen panel. A purity-only analysis addresses one defect class of twenty.</p>
+  </div>
+  <div class="wrap simwrap">
+      <div class="sim">
+        <div class="sim-controls cut">
+          <div><span class="flabel" id="lblC">Compound</span><div class="chips" role="radiogroup" aria-labelledby="lblC" id="simCompounds"></div></div>
+          <div><span class="flabel" id="lblD">Hidden problem</span><div class="chips" role="radiogroup" aria-labelledby="lblD" id="simDefects"></div></div>
+          <div><span class="flabel" id="lblP">Run it through</span><div class="chips" role="radiogroup" aria-labelledby="lblP" id="simPanels"></div></div>
+          <div class="cta"><button class="btn" type="button" id="simRun">Run analysis</button></div>
+          <p class="note">Simulation with illustrative values. Real results come from your samples.</p>
+        </div>
+        <div class="sim-out cut">
+          <div class="scope"><canvas id="simViz" aria-hidden="true"></canvas><span class="now" id="simNow">Standby</span></div>
+          <div class="verdict cut" id="verdict" data-v="run" aria-live="polite">
+            <h3 id="vTitle">Ready</h3>
+            <p id="vText"></p>
+            <div class="ladder" id="vLadder"></div>
+            <div class="cta" id="vCta" hidden><button class="btn sm" type="button" id="vRerun">Re-run</button></div>
+          </div>
+          <ol class="runlog" id="runlog"></ol>
+        </div>
+      </div>
+      <div class="cta" style="margin-top:28px">
+        <a class="btn" href="/submit">Request real testing</a>
+        <a class="btn ghost" href="/submit">Submit samples</a>
+      </div>
+  </div>
+</main>
+
+<footer>
+  <div class="fcard">
+    <div class="fgrid">
+      <div class="fabout">
+        <a class="brand" href="/"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#035db8"/><path d="M5.5 8.5h2.2c1.5 0 2.6 9.5 5.3 9.5s3.8-9.5 5.3-9.5h2.2" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg><span>Vanterra <em>Labs</em></span></a>
+        <p>Analytical testing for research-use-only materials. Results apply to the samples submitted and do not constitute approval for human or veterinary use.</p>
+      </div>
+      <nav aria-label="Footer">
+        <div><b>Services</b><a href="/submit">Submit Samples</a><a href="/screening">Remote Screening</a><a href="/simulator">Simulator</a></div>
+        <div><b>Results</b><a href="/verify">Verify COA</a><a href="/account">Account</a></div>
+        <div><b>Company</b><a href="/about">About Us</a><a href="/#process">How It Works</a><a href="/#faq">FAQ</a></div>
+      </nav>
+    </div>
+    <div class="fbase"><p>© 2026 Vanterra Labs. For research use only.</p><p>Instrument photography: <a href="https://www.flickr.com/photos/10775233@N00" rel="noopener nofollow" target="_blank">Hey Paul</a>, <a href="https://creativecommons.org/licenses/by/2.0/" rel="noopener nofollow" target="_blank">CC BY 2.0</a>, cropped.</p></div>
+  </div>
+</footer>
+
+<script>
+(() => { 'use strict';
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const css = getComputedStyle(document.documentElement);
+const tok = n => css.getPropertyValue(n).trim();
+const C = { void: tok('--void'), hull: tok('--hull'), rim: tok('--rim'), rimHi: tok('--rim-hi'), ink: tok('--ink'), ink2: tok('--ink-2'), ink3: tok('--ink-3'),
+  plasma: tok('--plasma'), uv: tok('--uv'), phos: tok('--phos'), pass: tok('--pass'), flag: tok('--flag'), fail: tok('--fail') };
+const FONT = tok('--f-data');
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = x => 1 - Math.pow(1 - clamp(x), 3);
+const TAU = Math.PI * 2;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd = seed => () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+const pad2 = n => String(n).padStart(2, '0');
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+/* headings are uppercase; keep the chemical notation pH as written */
+const keepCase = node => { if (node.textContent.includes('pH')) node.innerHTML = node.innerHTML.replace(/\bpH\b/g, '<span class="keep">pH</span>'); };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage is optional */ } }
+};
+
+/* size a canvas to its box at device resolution; returns context in CSS px */
+function fit(cv) {
+  const r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+  const pw = Math.round(w * d), ph = Math.round(h * d);
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+  return { g, w, h };
+}
+
+/* run fn(t, dt) every frame while el is on screen; with reduced motion, draw once and on demand */
+function loop(target, fn) {
+  let on = false, raf = 0, last = 0;
+  const tick = now => {
+    const t = now / 1000, dt = Math.min(.05, last ? t - last : .016); last = t;
+    fn(t, dt);
+    if (on && !reduce) raf = requestAnimationFrame(tick);
+  };
+  const redraw = () => { if (reduce || !on) requestAnimationFrame(now => fn(reduce ? 4.2 : now / 1000, 0)); };
+  new IntersectionObserver(es => {
+    const v = es[es.length - 1].isIntersecting;
+    if (v && !on) { on = true; last = 0; raf = requestAnimationFrame(tick); }
+    else if (!v && on) { on = false; cancelAnimationFrame(raf); }
+  }, { rootMargin: '120px' }).observe(target);
+  return { redraw };
+}
+
+
+function radios(group, onPick) {
+  const items = () => $$('[role="radio"]', group);
+  group.addEventListener('click', e => { const b = e.target.closest('[role="radio"]'); if (b) onPick(b); });
+  group.addEventListener('keydown', e => {
+    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+    const list = items(), i = list.indexOf(document.activeElement); if (i < 0) return;
+    e.preventDefault(); const b = list[(i + d + list.length) % list.length]; b.focus(); onPick(b);
+  });
+}
+
+/* ---------- lab config: edit assays, methods and tiers here ---------- */
+const TIERS = {
+  8:  { word: 'Eight',   name: '8X Core',           sub: 'Core · 8 assays',           desc: 'The eight core assay categories.' },
+  10: { word: 'Ten',     name: '10X Extended',      sub: 'Extended · 10 assays',      desc: 'Everything in 8X, plus residual solvents and water content.' },
+  12: { word: 'Twelve',  name: '12X Sequence',      sub: 'Sequence · 12 assays',      desc: 'Adds counter-ion content and MS/MS sequence confirmation.' },
+  15: { word: 'Fifteen', name: '15X Vial',          sub: 'Vial · 15 assays',          desc: 'Adds the vial itself: seal integrity, solubility and pH.' },
+  20: { word: 'Twenty',  name: '20X Full spectrum', sub: 'Full spectrum · 20 assays', desc: 'All twenty assays on one report.' }
+};
+const VIALS_OK = [100.4, 98.9, 101.2, 99.6, 100.8, 98.4, 101.6, 99.9, 100.3, 99.1];
+const VIALS_BAD = VIALS_OK.map((v, i) => i === 6 ? 68 : v);
+const rsd = a => { const m = a.reduce((s, v) => s + v, 0) / a.length; return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1)) / m * 100; };
+const ASSAYS = [
+  { name: 'Identity', q: 'Is it the molecule on the label?', method: 'LC-MS with electrospray ionization', ref: 'Intact mass against theoretical', unit: 'Observed mass, Da', catches: 'A wrong or substituted compound', tier: 8, viz: 'ms',
+    ok: c => `${(c.mass + .2).toFixed(1)} Da · matches ${c.name}`, bad: (c, o) => `${(o.mass + .2).toFixed(1)} Da · expected ${c.mass.toFixed(1)}` },
+  { name: 'Purity', q: 'How much of the signal is the target peptide?', method: 'RP-HPLC with UV detection at 214 nm', ref: 'Area-percent integration', unit: 'Area %', catches: 'Degradation and synthesis by-products', tier: 8, viz: 'lc',
+    ok: c => `${c.purity.toFixed(1)} area%`, bad: () => '91.4 area% · extra peaks' },
+  { name: 'Net peptide content', q: 'How many milligrams are really in the vial?', method: 'Quantitative HPLC against a reference standard', ref: 'Result against label claim', unit: 'mg per vial, % of label', catches: 'Underfilled and overfilled vials', tier: 8, viz: 'fill',
+    ok: c => `${(c.label * .994).toFixed(2)} mg · 99.4% of label`, bad: c => `${(c.label * .712).toFixed(2)} mg · 71.2% of label` },
+  { name: 'Bacterial endotoxins', q: 'Did bacteria leave anything behind?', method: 'LAL kinetic chromogenic assay', ref: 'USP <85>', unit: 'EU/mg', catches: 'Pyrogens a sterility test cannot see', tier: 8, viz: 'lal',
+    ok: () => '< 0.05 EU/mg', bad: () => '4.8 EU/mg · over limit' },
+  { name: 'Heavy metals', q: 'Any lead, cadmium, arsenic or mercury?', method: 'ICP-MS', ref: 'USP <232> and <233>, ICH Q3D', unit: 'µg/g per element', catches: 'Metals carried in from materials and equipment', tier: 8, viz: 'icp',
+    ok: () => 'Pb, Cd, As, Hg below limits', bad: () => 'Pb 3.1 µg/g · over limit' },
+  { name: 'Sterility', q: 'Does anything grow?', method: 'Culture in two media, 14-day incubation', ref: 'USP <71>', unit: 'Growth or no growth', catches: 'Viable bacteria and fungi', tier: 8, viz: 'culture',
+    ok: () => 'No growth · 14 days', bad: () => 'Growth observed · day 3' },
+  { name: 'Vial-to-vial conformity', q: 'Is every vial in the lot the same?', method: 'Individual assay of multiple vials', ref: 'Mean, range and % RSD', unit: '% RSD', catches: 'Fill variation that a single vial hides', tier: 8, viz: 'vials',
+    ok: () => `RSD ${rsd(VIALS_OK).toFixed(1)}% · 10 vials`, bad: () => `RSD ${rsd(VIALS_BAD).toFixed(1)}% · one vial at 68%` },
+  { name: 'Fentanyl screen', q: 'Is there any fentanyl in it?', method: 'Targeted LC-MS/MS', ref: 'MRM 337.2 → 188.1 and 105.1', unit: 'Detected or not detected', catches: 'Trace opioid contamination', tier: 8, viz: 'mrm',
+    ok: () => 'Not detected', bad: () => 'Detected · above reporting limit' },
+  { name: 'Residual solvents', q: 'What did synthesis leave behind?', method: 'Headspace gas chromatography', ref: 'USP <467>, ICH Q3C', unit: 'ppm per solvent', catches: 'Leftover acetonitrile, DCM and DMF', tier: 10, viz: 'gc',
+    ok: () => 'All below ICH Q3C limits', bad: () => 'DMF 1,460 ppm · limit 880' },
+  { name: 'Water content', q: 'How much of the powder is water?', method: 'Karl Fischer titration', ref: 'USP <921>', unit: '% w/w', catches: 'Incomplete lyophilization', tier: 10, viz: 'kf',
+    ok: () => '4.1% w/w', bad: () => '13.8% w/w · wet cake' },
+  { name: 'Counter-ion content', q: 'How much of the mass is salt?', method: 'Ion chromatography', ref: 'TFA and acetate', unit: '% w/w', catches: 'TFA-heavy material that inflates gross weight', tier: 12, viz: 'balance',
+    ok: () => 'Acetate 6.2% w/w', bad: () => 'TFA 21.4% w/w' },
+  { name: 'Sequence confirmation', q: 'Are the residues in the right order?', method: 'LC-MS/MS fragmentation', ref: 'b- and y-ion ladder', unit: 'Sequence coverage, %', catches: 'Scrambled chains that still weigh the right amount', tier: 12, viz: 'ladder',
+    ok: () => 'b/y ladder complete · 100% coverage', bad: () => 'Order mismatch at residues 7 and 8' },
+  { name: 'Container closure integrity', q: 'Is the seal still holding?', method: 'Vacuum decay leak test', ref: 'USP <1207>', unit: 'Pressure rise, pass or fail', catches: 'Micro-leaks that let in air, moisture and microbes', tier: 15, viz: 'cci',
+    ok: () => 'No leak · 3 Pa rise', bad: () => 'Leak · 40 Pa rise · over limit' },
+  { name: 'Solubility and clarity', q: 'Does it dissolve fully and clear?', method: 'Timed reconstitution with visual inspection', ref: 'Completeness and clarity of solution', unit: 'Seconds to clear', catches: 'Hazy, slow or incomplete dissolution', tier: 15, viz: 'recon',
+    ok: () => 'Clear in 18 s · colorless', bad: () => 'Still hazy at 180 s' },
+  { name: 'pH', q: 'Is the solution at the pH it should be?', method: 'Potentiometric pH of the reconstituted solution', ref: 'USP <791>', unit: 'pH units', catches: 'Wrong excipients and degradation that shifts pH', tier: 15, viz: 'ph',
+    ok: () => 'pH 6.1 · in range', bad: () => 'pH 3.2 · out of range' },
+  { name: 'Appearance', q: 'Does the cake look the way it should?', method: 'Visual inspection of the lyophilized cake', ref: 'Color, form and collapse', unit: 'Conforms or does not', catches: 'Collapsed, melted or discolored cakes', tier: 20, viz: 'cake',
+    ok: () => 'White, intact cake · conforms', bad: () => 'Collapsed, discolored cake' },
+  { name: 'Visible particulates', q: 'Can you see anything floating in it?', method: 'Inspection against black and white backgrounds', ref: 'USP <790>', unit: 'Particles seen', catches: 'Fibers, glass and stopper fragments', tier: 20, viz: 'visible',
+    ok: () => 'No visible particles', bad: () => 'Fiber and fragment seen' },
+  { name: 'Subvisible particulates', q: 'What about particles too small to see?', method: 'Light obscuration particle count', ref: 'USP <788>', unit: 'Particles per vial at ≥ 10 and ≥ 25 µm', catches: 'Particles the eye cannot resolve', tier: 20, viz: 'subvis',
+    ok: () => '412 at ≥ 10 µm · 18 at ≥ 25 µm', bad: () => '9,840 at ≥ 10 µm · limit 6,000' },
+  { name: 'Aggregates', q: 'Has the peptide clumped together?', method: 'Size-exclusion chromatography', ref: 'High-molecular-weight species', unit: '% HMW by area', catches: 'Dimers and larger aggregates', tier: 20, viz: 'sec',
+    ok: () => 'HMW 0.3% · monomer 99.7%', bad: () => 'HMW 6.8% · aggregated' },
+  { name: 'Chiral purity', q: 'Did any residue flip to its mirror image?', method: 'Chiral GC-MS after hydrolysis', ref: 'Enantiomer content per amino acid', unit: '% mirror form', catches: 'Mirror-form residues that hide under the main peak', tier: 20, viz: 'chiral',
+    ok: () => 'Mirror form ≤ 0.3% per residue', bad: () => '4.6% mirror form at one residue' }
+];
+ASSAYS.forEach((a, i) => { a.n = i + 1; });
+/* Values sync with peptides.json (masses and charge states are literature /
+   vendor-COA anchored; RTs on the house 20-min C18 gradient). */
+const COMPOUNDS = [
+  { id: 'bpc',  name: 'BPC-157',     mass: 1419.5, rt: 11.6, label: 10, purity: 99.2 },
+  { id: 'tirz', name: 'Tirzepatide', mass: 4813.5, rt: 16.2, label: 30, purity: 99.0 },
+  { id: 'sema', name: 'Semaglutide', mass: 4113.6, rt: 16.8, label: 5,  purity: 98.8 },
+  { id: 'reta', name: 'Retatrutide', mass: 4731.3, rt: 16.5, label: 10, purity: 98.7 },
+  { id: 'tb',   name: 'TB-500',      mass: 4963.5, rt: 12.9, label: 10, purity: 98.9 },
+  { id: 'ghk',  name: 'GHK-Cu',      mass: 403.9,  rt: 3.8,  label: 50, purity: 99.0 },
+  { id: 'ipa',  name: 'Ipamorelin',  mass: 711.9,  rt: 10.3, label: 10, purity: 99.5 },
+  { id: 'tesa', name: 'Tesamorelin', mass: 5135.9, rt: 14.2, label: 10, purity: 99.1 }
+];
+
+const DEFECTS = [
+  { id: 'none',      name: 'None · clean vial',  assay: 0 },
+  { id: 'swap',      name: 'Wrong compound',     assay: 1,  miss: 'The compound substitution remains undetected.' },
+  { id: 'degraded',  name: 'Degraded',           assay: 2,  miss: 'The degradation remains undetected.' },
+  { id: 'underfill', name: 'Underfilled',        assay: 3,  miss: 'The content shortfall remains undetected.' },
+  { id: 'endotoxin', name: 'Endotoxin',          assay: 4,  miss: 'The endotoxin contamination remains undetected.' },
+  { id: 'lead',      name: 'Lead',               assay: 5,  miss: 'The lead contamination remains undetected.' },
+  { id: 'microbes',  name: 'Not sterile',        assay: 6,  miss: 'The microbial contamination remains undetected.' },
+  { id: 'uneven',    name: 'Uneven fill',        assay: 7,  miss: 'The fill inconsistency remains undetected.' },
+  { id: 'fentanyl',  name: 'Fentanyl trace',     assay: 8,  miss: 'The fentanyl trace remains undetected.' },
+  { id: 'solvent',   name: 'Leftover DMF',       assay: 9,  miss: 'The residual solvent remains undetected.' },
+  { id: 'wet',       name: 'Wet cake',           assay: 10, miss: 'The excess water content remains undetected.' },
+  { id: 'tfa',       name: 'TFA-heavy',          assay: 11, miss: 'The elevated counter-ion content remains undetected.' },
+  { id: 'scramble',  name: 'Scrambled sequence', assay: 12, miss: 'The sequence error remains undetected.' },
+  { id: 'leak',      name: 'Leaking seal',       assay: 13, miss: 'The closure failure remains undetected.' },
+  { id: 'hazy',      name: 'Hazy solution',      assay: 14, miss: 'The solubility failure remains undetected.' },
+  { id: 'ph',        name: 'pH off',             assay: 15, miss: 'The out-of-range pH remains undetected.' },
+  { id: 'collapse',  name: 'Collapsed cake',     assay: 16, miss: 'The cake collapse remains undetected.' },
+  { id: 'fiber',     name: 'Visible fiber',      assay: 17, miss: 'The visible particulate remains undetected.' },
+  { id: 'particles', name: 'Fine particles',     assay: 18, miss: 'The subvisible particulates remain undetected.' },
+  { id: 'aggregate', name: 'Aggregated',         assay: 19, miss: 'The aggregation remains undetected.' },
+  { id: 'mirror',    name: 'Mirror-form residue', assay: 20, miss: 'The chiral impurity remains undetected.' }
+];
+
+
+/* ---------- instrument displays, one per assay (illustrative data, drawn to scale) ---------- */
+const VIZ = (() => {
+  const txt = (g, s, x, y, col = C.ink3, align = 'left', size = 10, wt = 400) => { g.font = `${wt} ${size}px ${FONT}`; g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, x, y); };
+  const hl = (g, x0, x1, y, col, dash) => { g.setLineDash(dash || []); g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, Math.round(y) + .5); g.lineTo(x1, Math.round(y) + .5); g.stroke(); g.setLineDash([]); };
+  const vl = (g, x, y0, y1, col, lw = 1) => { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(Math.round(x) + .5, y0); g.lineTo(Math.round(x) + .5, y1); g.stroke(); };
+  const gauss = (x, c, w) => Math.exp(-((x - c) ** 2) / (2 * w * w));
+  const path = (g, n, p, X, Y, col, lw = 1.6) => { const m = Math.max(1, Math.floor(n * clamp(p))); g.beginPath(); let pen = false; for (let i = 0; i <= m; i++) { const u = i / n, y = Y(u); if (y !== y) { pen = false; continue; } if (pen) g.lineTo(X(u), y); else { g.moveTo(X(u), y); pen = true; } } g.strokeStyle = col; g.lineWidth = lw; g.lineJoin = 'round'; g.stroke(); };
+  const box = (w, h) => ({ L: 16, R: w - 16, T: 48, B: h - 22 });
+  const cap = (g, w, s, bad) => txt(g, s, w - 16, 30, bad ? C.flag : C.pass, 'right', 10, 500);
+  const sub = (g, s) => txt(g, s, 16, 30, C.ink3, 'left', 9);
+  const ticks = (g, b, vals, X, last) => {
+    hl(g, b.L, b.R, b.B, C.rimHi);
+    vals.forEach(v => { vl(g, X(v), b.B, b.B + 4, C.rimHi); txt(g, String(v), X(v), b.B + 12, C.ink3, 'center', 9); });
+    if (last) { vl(g, b.R - 1, b.B, b.B + 4, C.rimHi); txt(g, last, b.R, b.B + 12, C.ink3, 'right', 9); }
+  };
+
+  const V = {
+    ms(g, w, h, p, o) {
+      const b = box(w, h), M = o.bad && o.other ? o.other.mass : o.c.mass, X = v => b.L + (v - 300) / 1700 * (b.R - b.L), e = ease(p) * .84, col = o.bad ? C.flag : C.plasma;
+      const states = m => { const a = []; for (let z = 1; z <= 9 && a.length < 4; z++) { const v = (m + z * 1.00728) / z; if (v >= 340 && v <= 1980) a.push({ z, v }); } return a; };
+      const st = states(M), I = st.length === 4 ? [.45, 1, .7, .3] : st.length === 3 ? [.4, 1, .45] : st.length === 2 ? [1, .5] : [1], placed = [];
+      ticks(g, b, [500, 1000, 1500], X, '2000 m/z');
+      if (o.bad) { g.setLineDash([3, 3]); states(o.c.mass).forEach(s => vl(g, X(s.v), b.T + 10, b.B, C.ink3)); g.setLineDash([]); }
+      st.forEach((s, i) => { const x = X(s.v), y = b.B - (b.B - b.T) * I[i] * e; vl(g, x, y, b.B, col, 2); vl(g, x + 3 + 22 / s.z / 1700 * (b.R - b.L), b.B - (b.B - y) * .14, b.B, rgba(col, .6)); });
+      st.map((s, i) => ({ s, i })).sort((a, c) => I[c.i] - I[a.i]).forEach(({ s, i }) => {
+        const lx = clamp(X(s.v), b.L + 34, b.R - 34), ly = b.B - (b.B - b.T) * I[i] * e - 9;
+        if (st.some((q, j) => j !== i && I[j] > I[i] && Math.abs(X(q.v) - lx) < 36) || placed.some(q => Math.abs(q[0] - lx) < 68 && Math.abs(q[1] - ly) < 13)) return;
+        placed.push([lx, ly]); txt(g, `${s.v.toFixed(1)} · ${s.z}+`, lx, ly, C.ink, 'center', 10);
+      });
+      sub(g, o.bad ? 'dashed: expected ions' : 'charge states');
+      cap(g, w, o.bad ? `${(M + .2).toFixed(1)} Da · expected ${o.c.mass.toFixed(1)}` : `${(M + .2).toFixed(1)} Da observed`, o.bad);
+    },
+    lc(g, w, h, p, o) {
+      const b = box(w, h), X = v => b.L + v / 20 * (b.R - b.L), P = o.bad ? .914 : o.c.purity / 100, Hs = 1.6595 * (1 - P) / P;
+      const RT = o.c.rt || 11.6;
+      const imp = [[RT * .36, .3], [RT * .85, .47], [Math.min(19, RT * 1.13), .23]].map(q => [q[0], q[1] * Hs]);
+      const s = t => { const d = t - RT; let y = Math.exp(-d * d / (2 * (d > 0 ? .5 : .33) ** 2)); imp.forEach(q => { y += q[1] * gauss(t, q[0], .25); }); return y; };
+      const Y = v => b.B - clamp(v, 0, 1.03) * (b.B - b.T) * .9;
+      ticks(g, b, [0, 5, 10, 15], X, '20 min');
+      path(g, 200, p, u => X(u * 20), u => { const v = s(u * 20) * 25; return v > 1.03 ? NaN : Y(v); }, rgba(C.uv, .85), 1);
+      path(g, 200, p, u => X(u * 20), u => Y(s(u * 20)), o.bad ? C.flag : C.plasma, 1.8);
+      txt(g, `RT ${RT.toFixed(1)}`, X(RT), Y(1) - 8, C.ink3, 'center', 9);
+      sub(g, 'light line: baseline x25'); cap(g, w, `${(P * 100).toFixed(1)} area%`, o.bad);
+    },
+    fill(g, w, h, p, o) {
+      const b = box(w, h), X = v => b.L + (v - 60) / 60 * (b.R - b.L), val = o.bad ? 71.2 : 99.4, y = (b.T + b.B) / 2 - 2, e = ease(p), x1 = b.L + (X(val) - b.L) * e;
+      g.fillStyle = rgba(C.pass, .1); g.fillRect(X(90), b.T, X(110) - X(90), b.B - b.T);
+      txt(g, 'accept 90-110', X(100), b.T + 9, C.ink3, 'center', 9);
+      ticks(g, b, [80, 100], X, '120%'); txt(g, '60', b.L, b.B + 12, C.ink3, 'left', 9);
+      g.fillStyle = rgba(C.rimHi, .5); g.fillRect(b.L, y, b.R - b.L, 16);
+      g.fillStyle = o.bad ? C.flag : C.pass; g.fillRect(b.L, y, x1 - b.L, 16);
+      vl(g, X(100), y - 7, y + 23, C.ink, 1.5);
+      if (e > .5) txt(g, `${val}%`, x1 - 6, y + 8.5, C.void, 'right', 10, 500);
+      sub(g, '% of label claim'); cap(g, w, `${(o.c.label * val / 100).toFixed(2)} of ${o.c.label} mg`, o.bad);
+    },
+    lal(g, w, h, p, o) {
+      const b = box(w, h), X = u => b.L + u * (b.R - b.L), Y = v => b.B - v * (b.B - b.T) * .92, sig = (u, t0) => 1 / (1 + Math.exp(-(u * 60 - t0) / 2.4));
+      ticks(g, b, [0, 20, 40], v => X(v / 60), '60 min');
+      hl(g, b.L, b.R, Y(.2), C.ink3, [3, 3]); txt(g, 'onset', b.L + 2, Y(.2) - 7, C.ink3, 'left', 9);
+      [12, 21, 30, 40].forEach(t0 => path(g, 120, p, X, u => Y(sig(u, t0)), rgba(C.ink3, .85), 1));
+      path(g, 120, p, X, u => Y(sig(u, o.bad ? 16 : 57)), o.bad ? C.flag : C.pass, 2);
+      sub(g, 'grey: standards'); cap(g, w, o.bad ? '4.8 EU/mg' : '< 0.05 EU/mg', o.bad);
+    },
+    icp(g, w, h, p, o) {
+      const b = box(w, h), els = [['Pb', '208'], ['Cd', '111'], ['As', '75'], ['Hg', '202']], vals = o.bad ? [155, 4, 12, 3] : [9, 4, 12, 3], e = ease(p);
+      const y0 = b.B - 12, Y = v => y0 - v / 180 * (y0 - b.T), cw = (b.R - b.L) / 4;
+      hl(g, b.L, b.R, y0, C.rimHi); hl(g, b.L, b.R, Y(100), C.ink3, [3, 3]); txt(g, 'limit', b.R, Y(100) - 7, C.ink3, 'right', 9);
+      els.forEach((q, i) => {
+        const x = b.L + cw * (i + .5), over = vals[i] > 100, y = Y(vals[i] * e);
+        g.fillStyle = over ? C.flag : C.plasma; g.fillRect(x - 12, y, 24, y0 - y);
+        txt(g, q[0], x - 1, b.B + 6, C.ink, 'right', 11, 500); txt(g, q[1], x + 3, b.B + 6, C.ink3, 'left', 9);
+        if (e > .9) txt(g, vals[i] + '%', x, y - 8, over ? C.flag : C.ink2, 'center', 9);
+      });
+      sub(g, '% of limit'); cap(g, w, o.bad ? 'Pb 3.1 µg/g · over limit' : 'all four below limit', o.bad);
+    },
+    culture(g, w, h, p, o) {
+      const b = box(w, h), day = o.bad ? Math.min(3, Math.round(14 * p)) : Math.round(14 * p), grown = o.bad && day >= 3, tw = 34, th = b.B - b.T - 14;
+      [['FTM', .36], ['SCDM', .64]].forEach((q, j) => {
+        const x = b.L + (b.R - b.L) * q[1] - tw / 2, y = b.T;
+        g.fillStyle = grown ? rgba(C.flag, .28) : rgba(C.plasma, .12); g.fillRect(x + 2, y + th * .28, tw - 4, th * .72 - 3);
+        if (grown) { const r = rnd(5 + j); g.fillStyle = rgba(C.flag, .85); for (let i = 0; i < 16; i++) { const yy = y + th * (.32 + ((r() + o.t * .04 * (1 + r())) % .6)); g.fillRect(x + 5 + r() * (tw - 12), yy, 2, 2); } }
+        g.strokeStyle = grown ? C.flag : C.ink2; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + th - 8); g.quadraticCurveTo(x, y + th, x + tw / 2, y + th); g.quadraticCurveTo(x + tw, y + th, x + tw, y + th - 8); g.lineTo(x + tw, y); g.stroke();
+        txt(g, q[0], x + tw / 2, y + th + 11, C.ink3, 'center', 9);
+      });
+      sub(g, 'two media, 14 days'); cap(g, w, grown ? `day ${day} · growth` : day >= 14 ? 'day 14 · no growth' : `day ${day} of 14`, grown);
+    },
+    vials(g, w, h, p, o) {
+      const b = box(w, h), a = o.bad ? VIALS_BAD : VIALS_OK, L2 = b.L + 24, Y = v => b.B - (v - 60) / 55 * (b.B - b.T), e = ease(p);
+      g.fillStyle = rgba(C.pass, .1); g.fillRect(L2, Y(110), b.R - L2, Y(90) - Y(110));
+      [70, 80, 90, 100, 110].forEach(v => { hl(g, L2, b.R, Y(v), rgba(C.rimHi, v === 100 ? 1 : .35)); txt(g, String(v), L2 - 6, Y(v), C.ink3, 'right', 9); });
+      a.forEach((v, i) => {
+        const x = L2 + (b.R - L2) * (i + .5) / a.length, y = Y(100 + (v - 100) * e), off = v < 90 || v > 110;
+        vl(g, x, Math.min(Y(100), y), Math.max(Y(100), y), off ? C.flag : rgba(C.plasma, .6)); g.fillStyle = off ? C.flag : C.plasma; g.beginPath(); g.arc(x, y, 3.5, 0, TAU); g.fill();
+      });
+      sub(g, '% of label, 10 vials'); cap(g, w, `RSD ${rsd(a).toFixed(1)}%`, o.bad);
+    },
+    mrm(g, w, h, p, o) {
+      const b = box(w, h), X = u => b.L + 84 + u * (b.R - b.L - 84), r = rnd(9), noise = Array.from({ length: 121 }, () => r()), mid = (b.T + b.B) / 2;
+      g.fillStyle = rgba(C.ink3, .14); g.fillRect(X(.5), b.T, X(.6) - X(.5), b.B - b.T); txt(g, 'RT window', X(.55), b.B + 12, C.ink3, 'center', 9);
+      [['337.2 > 188.1', mid - 4, 1], ['337.2 > 105.1', b.B - 4, .55]].forEach(q => {
+        hl(g, X(0), b.R, q[1], C.rim); txt(g, q[0], b.L, q[1] - 5, C.ink3, 'left', 9);
+        path(g, 120, p, X, u => q[1] - 1 - noise[Math.round(u * 120)] * 3 - (o.bad ? q[2] * (mid - b.T - 8) * gauss(u, .55, .018) : 0), o.bad ? C.fail : C.plasma, 1.4);
+      });
+      sub(g, 'two transitions'); cap(g, w, o.bad ? 'detected' : 'not detected', o.bad);
+    },
+    gc(g, w, h, p, o) {
+      const b = box(w, h), X = v => b.L + v / 10 * (b.R - b.L), pk = [['ACN', 2, .12, '410'], ['DCM', 3.5, .06, '600'], ['DMF', 7.4, o.bad ? 1.66 : .2, '880']];
+      const s = t => pk.reduce((y, q) => y + q[2] * .55 * gauss(t, q[1], .16), 0), Y = v => b.B - clamp(v, 0, 1.02) * (b.B - b.T);
+      ticks(g, b, [0, 2, 4, 6, 8], X, '10 min');
+      pk.forEach(q => { hl(g, X(q[1]) - 14, X(q[1]) + 14, Y(.55), C.ink3, [3, 3]); txt(g, q[3], X(q[1]), Y(.55) - 8, C.ink3, 'center', 9); txt(g, q[0], X(q[1]) + 16, b.B - 8, q[2] > 1 ? C.flag : C.ink2, 'left', 9); });
+      path(g, 200, p, u => X(u * 10), u => Y(s(u * 10)), C.plasma, 1.6);
+      if (o.bad && p > .6) path(g, 60, (p - .6) / .3, u => X(6.4 + u * 2), u => Y(s(6.4 + u * 2)), C.flag, 2);
+      sub(g, 'dashes: Q3C limit, ppm'); cap(g, w, o.bad ? 'DMF 1,460 ppm' : 'all below limits', o.bad);
+    },
+    kf(g, w, h, p, o) {
+      const b = box(w, h), val = o.bad ? 13.8 : 4.1, L2 = b.L + 20, X = u => L2 + u * (b.R - L2 - 6), Y = v => b.B - v / 16 * (b.B - b.T), col = o.bad ? C.flag : C.pass;
+      [0, 5, 10, 15].forEach(v => { hl(g, L2, b.R, Y(v), rgba(C.rimHi, v ? .35 : 1)); txt(g, String(v), L2 - 6, Y(v), C.ink3, 'right', 9); });
+      hl(g, L2, b.R, Y(8), C.ink3, [3, 3]); txt(g, 'limit 8', b.R, Y(8) - 7, C.ink3, 'right', 9);
+      path(g, 120, p, X, u => Y(val * (1 - Math.exp(-u * 6))), col, 2);
+      if (p >= 1) { g.fillStyle = col; g.beginPath(); g.arc(X(1), Y(val * (1 - Math.exp(-6))), 3.5, 0, TAU); g.fill(); }
+      sub(g, '% w/w as titration runs'); cap(g, w, `${val}% w/w`, o.bad);
+    },
+    balance(g, w, h, p, o) {
+      const b = box(w, h), y = b.T + 6, W2 = (b.R - b.L) * ease(p);
+      const seg = o.bad ? [['peptide', 71.3, C.plasma], ['TFA', 21.4, C.flag], ['water', 4.1, C.ink2], ['other', 3.2, C.ink3]] : [['peptide', 86.5, C.plasma], ['acetate', 6.2, C.uv], ['water', 4.1, C.ink2], ['other', 3.2, C.ink3]];
+      let x = b.L;
+      seg.forEach((q, i) => {
+        const sw = W2 * q[1] / 100; g.fillStyle = q[2]; g.fillRect(x, y, Math.max(0, sw - 1), 22); x += sw;
+        const lx = b.L + (i % 2) * (b.R - b.L) / 2, ly = y + 40 + Math.floor(i / 2) * 16;
+        g.fillStyle = q[2]; g.fillRect(lx, ly - 4, 8, 8); txt(g, `${q[0]} ${q[1]}%`, lx + 14, ly, C.ink2, 'left', 10);
+      });
+      sub(g, 'mass balance, % w/w'); cap(g, w, o.bad ? 'TFA 21.4% w/w' : 'acetate 6.2% w/w', o.bad);
+    },
+    ladder(g, w, h, p, o) {
+      const b = box(w, h), seq = o.bad ? 'GEPPPGPKADDAGLV' : 'GEPPPGKPADDAGLV', n = seq.length, step = (b.R - b.L) / n, y = (b.T + b.B) / 2 + 2, lit = Math.floor(clamp(p) * (n - 1) + .001);
+      for (let i = 0; i < n; i++) {
+        const x = b.L + step * (i + .5), wrong = o.bad && (i === 6 || i === 7);
+        txt(g, seq[i], x, y, wrong ? C.flag : C.ink, 'center', 13, 500);
+        if (i < n - 1) {
+          const xs = x + step / 2, brk = o.bad && i >= 5 && i <= 7;
+          vl(g, xs, y - 20, y - 9, brk ? C.flag : i < lit ? C.plasma : C.rimHi, 1.5); vl(g, xs, y + 9, y + 20, brk ? C.flag : (n - 2 - i) < lit ? C.uv : C.rimHi, 1.5);
+        }
+      }
+      txt(g, 'b ions', b.L, y - 28, C.plasma, 'left', 9); txt(g, 'y ions', b.R, y + 30, C.uv, 'right', 9);
+      sub(g, 'fragment ladder'); cap(g, w, o.bad ? 'order mismatch at 7 and 8' : `coverage ${Math.round(lit / (n - 1) * 100)}%`, o.bad);
+    }
+  };
+  const vial = (g, x, y, vw, vh, col) => {
+    g.strokeStyle = col; g.lineWidth = 1.2; g.beginPath();
+    g.moveTo(x + 7, y); g.lineTo(x + 7, y + 7); g.lineTo(x, y + 13); g.lineTo(x, y + vh); g.lineTo(x + vw, y + vh); g.lineTo(x + vw, y + 13); g.lineTo(x + vw - 7, y + 7); g.lineTo(x + vw - 7, y); g.stroke();
+    g.fillStyle = col; g.fillRect(x + 5, y - 4, vw - 10, 4);
+  };
+  Object.assign(V, {
+    cci(g, w, h, p, o) {
+      const b = box(w, h), L2 = b.L + 22, X = u => L2 + u * (b.R - L2 - 6), Y = v => b.B - v / 50 * (b.B - b.T), col = o.bad ? C.flag : C.pass;
+      [0, 25, 50].forEach(v => { hl(g, L2, b.R, Y(v), rgba(C.rimHi, v ? .35 : 1)); txt(g, String(v), L2 - 6, Y(v), C.ink3, 'right', 9); });
+      hl(g, L2, b.R, Y(15), C.ink3, [3, 3]); txt(g, 'limit', b.R, Y(15) - 7, C.ink3, 'right', 9);
+      path(g, 120, p, X, u => Y(o.bad ? 3 + 37 * u : 2 + 1.2 * Math.sqrt(u)), col, 2);
+      if (p >= 1) { g.fillStyle = col; g.beginPath(); g.arc(X(1), Y(o.bad ? 40 : 3.2), 3.5, 0, TAU); g.fill(); }
+      sub(g, 'pressure rise, Pa, over 30 s'); cap(g, w, o.bad ? 'leak · 40 Pa rise' : 'no leak · 3 Pa rise', o.bad);
+    },
+    recon(g, w, h, p, o) {
+      const b = box(w, h), X = u => b.L + u * (b.R - b.L), Y = v => b.B - v * (b.B - b.T) * .92, col = o.bad ? C.flag : C.pass;
+      ticks(g, b, [0, 60, 120], v => X(v / 180), '180 s');
+      hl(g, b.L, b.R, Y(.1), C.ink3, [3, 3]); txt(g, 'clear', b.R, Y(.1) - 7, C.ink3, 'right', 9);
+      path(g, 120, p, X, u => Y(o.bad ? .42 + .58 * Math.exp(-u * 9) : Math.exp(-u * 23)), col, 2);
+      sub(g, 'haze after adding water'); cap(g, w, o.bad ? 'still hazy at 180 s' : 'clear in 18 s', o.bad);
+    },
+    ph(g, w, h, p, o) {
+      const b = box(w, h), X = v => b.L + (v - 2) / 8 * (b.R - b.L), val = o.bad ? 3.2 : 6.1, y = (b.T + b.B) / 2 + 4, x = X(7 + (val - 7) * ease(p)), col = o.bad ? C.flag : C.pass;
+      g.fillStyle = rgba(C.pass, .1); g.fillRect(X(4.5), b.T, X(7.5) - X(4.5), b.B - b.T);
+      txt(g, 'accept range', X(6), b.T + 9, C.ink3, 'center', 9);
+      ticks(g, b, [4, 6, 8], X, '10 pH'); txt(g, '2', b.L, b.B + 12, C.ink3, 'left', 9);
+      vl(g, x, b.T + 20, b.B, col, 2);
+      g.fillStyle = col; g.beginPath(); g.moveTo(x, y - 7); g.lineTo(x + 7, y); g.lineTo(x, y + 7); g.lineTo(x - 7, y); g.closePath(); g.fill();
+      if (p > .9) txt(g, val.toFixed(1), x + 13, y, C.ink, 'left', 11, 500);
+      sub(g, 'reconstituted solution'); cap(g, w, o.bad ? 'pH 3.2 · out of range' : 'pH 6.1 · in range', o.bad);
+    },
+    cake(g, w, h, p, o) {
+      const b = box(w, h), vw = 32, vh = b.B - b.T - 14, e = ease(p);
+      [.28, .5, .72].forEach((f, i) => {
+        const x = b.L + (b.R - b.L) * f - vw / 2, y = b.T + 4, off = o.bad && i === 1, ch = vh * .32;
+        vial(g, x, y, vw, vh, off ? C.flag : C.ink2);
+        g.globalAlpha = e; g.fillStyle = off ? rgba(C.flag, .75) : rgba(C.ink, .88);
+        if (off) { g.beginPath(); g.moveTo(x + 3, y + vh - 2); g.lineTo(x + 6, y + vh - ch * .5); g.lineTo(x + 13, y + vh - ch * .22); g.lineTo(x + 20, y + vh - ch * .6); g.lineTo(x + vw - 3, y + vh - 2); g.closePath(); g.fill(); }
+        else g.fillRect(x + 3, y + vh - ch - 2, vw - 6, ch);
+        g.globalAlpha = 1;
+        txt(g, 'vial ' + (i + 1), x + vw / 2, y + vh + 9, off ? C.flag : C.ink3, 'center', 9);
+      });
+      sub(g, 'lyophilized cake, visual'); cap(g, w, o.bad ? 'vial 2 collapsed' : 'white, intact · conforms', o.bad);
+    },
+    visible(g, w, h, p, o) {
+      const b = box(w, h), gap = 10, pw = (b.R - b.L - gap) / 2, hh = b.B - b.T + 10, e = ease(p), dy = Math.sin(o.t * .9) * 3, cy = b.T + hh / 2 + 4;
+      [0, 1].forEach(i => {
+        const x = b.L + i * (pw + gap);
+        g.fillStyle = i ? rgba(C.ink, .92) : C.void; g.fillRect(x, b.T, pw, hh);
+        g.strokeStyle = C.rimHi; g.lineWidth = 1; g.strokeRect(x + .5, b.T + .5, pw - 1, hh - 1);
+        txt(g, i ? 'white background' : 'black background', x + 8, b.T + 10, i ? C.void : C.ink3, 'left', 9);
+        vial(g, x + pw / 2 - 14, b.T + 24, 28, hh - 32, i ? rgba(C.void, .6) : C.ink3);
+      });
+      if (o.bad) {
+        const fx = b.L + pw / 2, fy = cy + 12 + dy, sx = b.L + pw + gap + pw / 2 + 2, sy = cy + 16 - dy;
+        g.globalAlpha = e; g.strokeStyle = C.flag; g.lineWidth = 1.6; g.beginPath(); g.moveTo(fx - 9, fy - 5); g.quadraticCurveTo(fx - 2, fy + 8, fx + 3, fy - 2); g.quadraticCurveTo(fx + 6, fy - 8, fx + 9, fy + 2); g.stroke();
+        g.fillStyle = C.fail; g.beginPath(); g.moveTo(sx - 4, sy); g.lineTo(sx + 1, sy - 4); g.lineTo(sx + 5, sy + 1); g.lineTo(sx, sy + 4); g.closePath(); g.fill();
+        g.lineWidth = 1; g.beginPath(); g.arc(fx, fy, 15, 0, TAU); g.stroke();
+        g.strokeStyle = C.fail; g.beginPath(); g.arc(sx, sy, 11, 0, TAU); g.stroke(); g.globalAlpha = 1;
+      }
+      sub(g, 'inspected on two backgrounds'); cap(g, w, o.bad ? 'fiber and fragment seen' : 'no visible particles', o.bad);
+    },
+    subvis(g, w, h, p, o) {
+      const b = box(w, h), items = [['≥ 10 µm', o.bad ? 9840 : 412, 6000], ['≥ 25 µm', o.bad ? 310 : 18, 600]], e = ease(p), y0 = b.B - 12, Y = v => y0 - v / 180 * (y0 - b.T), cw = (b.R - b.L) / 2;
+      hl(g, b.L, b.R, y0, C.rimHi); hl(g, b.L, b.R, Y(100), C.ink3, [3, 3]); txt(g, 'limit', b.R, Y(100) - 7, C.ink3, 'right', 9);
+      items.forEach((q, i) => {
+        const pct = q[1] / q[2] * 100, x = b.L + cw * (i + .5), over = pct > 100, y = Y(Math.min(pct, 172) * e);
+        g.fillStyle = over ? C.flag : C.plasma; g.fillRect(x - 16, y, 32, y0 - y);
+        txt(g, q[0], x, b.B + 6, C.ink, 'center', 10, 500);
+        if (e > .9) txt(g, q[1].toLocaleString('en-US') + ' of ' + q[2].toLocaleString('en-US'), x, y - 8, over ? C.flag : C.ink2, 'center', 9);
+      });
+      sub(g, 'particles per vial vs limit'); cap(g, w, o.bad ? '9,840 at ≥ 10 µm' : 'both sizes below limit', o.bad);
+    },
+    sec(g, w, h, p, o) {
+      const b = box(w, h), X = v => b.L + v / 15 * (b.R - b.L), h2 = o.bad ? .092 : .0038, s = t => gauss(t, 8.6, .38) + h2 * gauss(t, 7.1, .3), Y = v => b.B - clamp(v, 0, 1.03) * (b.B - b.T) * .9;
+      ticks(g, b, [0, 5, 10], X, '15 min');
+      path(g, 200, p, u => X(u * 15), u => { const v = s(u * 15) * 25; return v > 1.03 ? NaN : Y(v); }, rgba(C.uv, .85), 1);
+      path(g, 200, p, u => X(u * 15), u => Y(s(u * 15)), C.plasma, 1.8);
+      if (o.bad && p > .5) path(g, 50, (p - .5) / .3, u => X(6.3 + u * 1.5), u => Y(s(6.3 + u * 1.5)), C.flag, 2);
+      txt(g, 'HMW', X(6.4), b.B - 10, o.bad ? C.flag : C.ink3, 'right', 9); txt(g, 'monomer', X(9.8), b.T + 12, C.ink2, 'left', 9);
+      sub(g, 'light line: baseline x25'); cap(g, w, o.bad ? 'HMW 6.8%' : 'HMW 0.3%', o.bad);
+    },
+    chiral(g, w, h, p, o) {
+      const b = box(w, h), X = v => b.L + v / 12 * (b.R - b.L), cs = [1.6, 4.2, 6.8, 9.4], hot = 2, dh = i => o.bad && i === hot ? .0482 : .003;
+      const s = t => cs.reduce((y, c, i) => y + .85 * (dh(i) * gauss(t, c, .11) + gauss(t, c + .8, .11)), 0), Y = v => b.B - clamp(v, 0, 1.02) * (b.B - b.T) * .9;
+      ticks(g, b, [0, 4, 8], X, '12 min');
+      cs.forEach((c, i) => { const x = X(c), y = b.T + 2; g.fillStyle = o.bad && i === hot ? C.flag : C.ink3; g.beginPath(); g.moveTo(x - 4, y); g.lineTo(x + 4, y); g.lineTo(x, y + 6); g.closePath(); g.fill(); });
+      path(g, 240, p, u => X(u * 12), u => { const v = s(u * 12) * 10; return v > 1.02 ? NaN : Y(v); }, rgba(C.uv, .85), 1);
+      path(g, 240, p, u => X(u * 12), u => Y(s(u * 12)), C.plasma, 1.6);
+      if (o.bad && p > .5) path(g, 40, (p - .5) / .3, u => X(6.4 + u * .8), u => Y(s(6.4 + u * .8) * 10), C.flag, 2);
+      sub(g, 'triangles: mirror form, x10'); cap(g, w, o.bad ? '4.6% mirror form' : 'mirror form ≤ 0.3%', o.bad);
+    }
+  });
+  return (kind, g, w, h, p, o) => { g.clearRect(0, 0, w, h); V[kind](g, w, h, p, o); };
+})();
+
+/* mount a display on a canvas; show(kind, opts, seconds) restarts its build-in animation */
+function vizMount(cv, host) {
+  let g, w = 1, h = 1, dirty = true, cur = null, t0 = 0, restart = true;
+  const L = loop(host || cv, t => {
+    if (dirty) { const f = fit(cv); g = f.g; w = f.w; h = f.h; dirty = false; }
+    if (!cur) return;
+    if (restart) { t0 = t; restart = false; }
+    VIZ(cur.kind, g, w, h, reduce || cur.still ? 1 : clamp((t - t0) / cur.dur), Object.assign({ t }, cur.o));
+  });
+  new ResizeObserver(() => { dirty = true; L.redraw(); }).observe(cv);
+  return { show(kind, o, dur, still) { cur = { kind, o, dur: dur || 1.1, still }; restart = true; L.redraw(); } };
+}
+
+/* ---------- simulator: hide one defect, run a panel, see who finds it ---------- */
+const SIM_PANELS = [{ id: 1, name: 'Purity only' }, { id: 8, name: '8X' }, { id: 10, name: '10X' }, { id: 12, name: '12X' }, { id: 15, name: '15X' }, { id: 20, name: '20X' }];
+let simC = 0, simD = 4, simP = 1, simTimers = [], simBusy = false, rerunTo = 8;
+const simViz = vizMount($('#simViz'), $('.sim-out'));
+const hostC = $('#simCompounds'), hostD = $('#simDefects'), hostP = $('#simPanels');
+const mkChips = (host, items, cls, pick) => {
+  items.forEach((it, i) => { const b = el('button', 'chip cut ' + (it.assay === 0 ? '' : cls), it.name); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.i = i; host.append(b); });
+  radios(host, b => pick(+b.dataset.i));
+};
+const syncChips = (host, idx) => $$('[role="radio"]', host).forEach((b, i) => { b.setAttribute('aria-checked', i === idx); b.tabIndex = i === idx ? 0 : -1; });
+const simSync = () => { syncChips(hostC, simC); syncChips(hostD, simD); syncChips(hostP, SIM_PANELS.findIndex(p => p.id === simP)); };
+const simAssays = () => simP === 1 ? [ASSAYS[1]] : ASSAYS.filter(a => a.tier <= simP);
+const simOther = () => COMPOUNDS[(simC + 1) % COMPOUNDS.length];
+const simRes = a => { const bad = DEFECTS[simD].assay === a.n; return { bad, text: bad ? a.bad(COMPOUNDS[simC], simOther()) : a.ok(COMPOUNDS[simC]) }; };
+const simStop = () => { simTimers.forEach(clearTimeout); simTimers = []; simBusy = false; $('#simRun').textContent = 'Run analysis'; };
+const simShow = (a, bad, dur, still) => simViz.show(a.viz, { bad, c: COMPOUNDS[simC], other: simOther() }, dur, still);
+
+function simRows() {
+  const log = $('#runlog'); log.textContent = '';
+  return simAssays().map(a => {
+    const li = el('li'), nm = el('span', 'nm', a.name); li.dataset.s = 'queued';
+    nm.append(el('small', '', a.method)); li.append(el('span', 'n', pad2(a.n)), nm, el('span', 'st', 'QUEUED')); log.append(li);
+    return li;
+  });
+}
+function simFinish(li, a) {
+  const r = simRes(a); li.dataset.s = r.bad ? 'flag' : 'pass';
+  $('small', li).textContent = r.text; $('.st', li).textContent = r.bad ? 'FLAG' : 'PASS';
+}
+function simVerdict() {
+  const d = DEFECTS[simD], c = COMPOUNDS[simC], list = simAssays(), A = d.assay ? ASSAYS[d.assay - 1] : null, hit = !!A && list.includes(A);
+  const v = $('#verdict'), lad = $('#vLadder'), cta = $('#vCta'), pname = simP === 1 ? 'a purity-only test' : `the ${simP}X panel`;
+  lad.textContent = ''; cta.hidden = true;
+  let title, text;
+  if (!A) { v.dataset.v = 'clean'; title = `No findings across ${list.length} assay${list.length > 1 ? 's' : ''}.`; text = `All results within specification through ${pname}.`; }
+  else if (hit) {
+    v.dataset.v = 'caught'; title = `Detected at assay ${pad2(A.n)}: ${A.name}.`;
+    text = `${A.bad(c, simOther())}. ` + (A.n === 2 ? 'This defect class is detectable by purity analysis alone.' : `A purity-only report would have read ${c.purity.toFixed(1)} area% and passed the sample.`);
+  } else {
+    v.dataset.v = 'missed'; title = simP === 1 ? 'Purity within specification; defect not detected.' : `Not detected by the ${simP}X panel.`;
+    text = `${d.miss} Assay ${pad2(A.n)}, ${A.name}, detects this defect class; it is included from ${A.tier}X.`;
+    rerunTo = A.tier; $('#vRerun').textContent = `Re-run with ${A.tier}X`; cta.hidden = false;
+  }
+  $('#vTitle').textContent = title; keepCase($('#vTitle')); $('#vText').textContent = text;
+  if (A) SIM_PANELS.forEach(P => {
+    const ok = P.id === 1 ? A.n === 2 : A.tier <= P.id;
+    lad.append(el('span', (ok ? 'hit' : 'miss') + (P.id === simP ? ' cur' : ''), `${P.name.toUpperCase()} · ${ok ? 'CAUGHT' : 'MISSED'}`));
+  });
+  const shown = hit ? A : list[list.length - 1];
+  $('#simNow').textContent = `${hit ? 'Evidence' : 'Last assay'} · ${pad2(shown.n)} ${shown.name}`; keepCase($('#simNow'));
+  return { shown, hit };
+}
+function simIdle() {
+  simStop(); simRows();
+  const v = $('#verdict'); v.dataset.v = 'run'; $('#vLadder').textContent = ''; $('#vCta').hidden = true;
+  $('#vTitle').textContent = 'Ready to run.';
+  $('#vText').textContent = `${COMPOUNDS[simC].name}, ${DEFECTS[simD].assay ? 'introduced defect: ' + DEFECTS[simD].name.toLowerCase() : 'no defect introduced'}, through ${SIM_PANELS.find(p => p.id === simP).name}.`;
+  $('#simNow').textContent = 'Standby'; simShow(simAssays()[0], false, 1, true);
+}
+function simRun(animated) {
+  simStop(); const list = simAssays(), rows = simRows();
+  if (!animated || reduce) { list.forEach((a, i) => simFinish(rows[i], a)); const r = simVerdict(); simShow(r.shown, r.hit, 1, true); return; }
+  const D = Math.round(clamp(6200 / list.length, 280, 560)), v = $('#verdict'); simBusy = true; $('#simRun').textContent = 'Running';
+  v.dataset.v = 'run'; $('#vLadder').textContent = ''; $('#vCta').hidden = true; $('#vTitle').textContent = 'Running'; $('#vText').textContent = `0 of ${list.length} assays complete.`;
+  list.forEach((a, i) => {
+    simTimers.push(setTimeout(() => {
+      rows[i].dataset.s = 'run'; rows[i].style.setProperty('--dur', D + 'ms'); $('.st', rows[i]).textContent = 'RUN';
+      $('#simNow').textContent = `Running · ${pad2(a.n)} ${a.name}`; keepCase($('#simNow')); simShow(a, simRes(a).bad, D / 1000 * .8);
+    }, i * D));
+    simTimers.push(setTimeout(() => { simFinish(rows[i], a); $('#vText').textContent = `${i + 1} of ${list.length} assays complete.`; }, (i + 1) * D - 20));
+  });
+  simTimers.push(setTimeout(() => { simStop(); const r = simVerdict(); simShow(r.shown, r.hit, .9); }, list.length * D + 60));
+}
+
+mkChips(hostC, COMPOUNDS, '', i => { simC = i; simSync(); simIdle(); });
+mkChips(hostD, DEFECTS, 'defect', i => { simD = i; simSync(); simIdle(); });
+mkChips(hostP, SIM_PANELS, '', i => { simP = SIM_PANELS[i].id; simSync(); simIdle(); });
+const simGo = () => { simRun(true); if (window.innerWidth < 1000) $('.sim-out').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); };
+$('#simRun').addEventListener('click', simGo);
+$('#vRerun').addEventListener('click', () => { simP = rerunTo; simSync(); simRun(true); });
+
+simSync(); simRun(false);
+
+/* nav */
+const menuBtn = $('#menu'), links = $('#navlinks');
+menuBtn.addEventListener('click', () => { const open = links.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', open); document.body.classList.toggle('menu-open', open); });
+const closeNav = () => { links.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); document.body.classList.remove('menu-open'); };
+document.addEventListener('click', e => { if (document.body.classList.contains('menu-open') && !e.target.closest('.nav')) closeNav(); });
+window.addEventListener('resize', () => { if (innerWidth >= 960) closeNav(); }, { passive: true });
+links.addEventListener('click', e => { if (e.target.closest('a')) closeNav(); });
+try { const c = JSON.parse(localStorage.getItem('vtl-cart') || '[]'); if (Array.isArray(c) && c.length) document.querySelectorAll('#navCartN,.ncount').forEach(b => { b.textContent = Math.min(99, c.length); b.hidden = false; }); } catch (e) { /* storage optional */ }
+try { if (localStorage.getItem('vtl-user')) { $$('[data-acct]').forEach(a => a.textContent = 'My profile'); $$('[data-signup],[data-signin]').forEach(a => a.hidden = true); } } catch (e) { /* storage optional */ }
+})();
+</script>
+</body>
+</html>

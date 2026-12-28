@@ -1,0 +1,38 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 528 >>
+stream
+BT /F1 24 Tf 72 720 Td (Vanterra Labs   ) Tj ET
+BT /F1 16 Tf 72 680 Td (PLACEHOLDER CERTIFICATE OF ANALYSIS) Tj ET
+BT /F1 12 Tf 72 640 Td (This is a placeholder test PDF used to exercise the) Tj ET
+BT /F1 12 Tf 72 622 Td (certificate issuing pipeline end to end.) Tj ET
+BT /F1 12 Tf 72 604 Td (It is NOT a real certificate and contains no analytical data.) Tj ET
+BT /F1 12 Tf 72 570 Td (The real COA design will replace this file; nothing in the) Tj ET
+BT /F1 12 Tf 72 552 Td (pipeline depends on this document's layout.) Tj ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+889
+%%EOF

@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verify COA · Vanterra Labs</title>
+<meta name="description" content="Verify a Vanterra Labs certificate of analysis. Enter the report ID printed on a certificate to retrieve the results it was issued with.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --void:#f8fafc; --hull:#ffffff; --hull-2:#f1f5f9; --rim:#e2e8f0; --rim-hi:#cbd5e1;
+  --ink:#0f172a; --ink-2:#5b6b82; --ink-3:#75849b;
+  --plasma:#035db8; --plasma-deep:#024a93; --uv:#2b84e0; --phos:#07ba53; --pass:#00752d; --flag:#a86708; --fail:#c9213f;
+  --f-display:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-data:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --nav-h:60px;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(42% 30% at 12% 18%,rgba(255,255,255,.55),transparent 70%),radial-gradient(40% 28% at 88% 55%,rgba(255,255,255,.4),transparent 70%),var(--void);background-attachment:fixed;color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{width:100%;max-width:1180px;margin-inline:auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+@media(min-width:720px){.wrap{padding-inline:32px}}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;line-height:1.08;margin:0;letter-spacing:-.015em;text-wrap:balance}
+.h1{font-size:clamp(2.1rem,5vw,3.2rem)}
+.h1 .grad{background:linear-gradient(100deg,var(--plasma),var(--uv));-webkit-background-clip:text;background-clip:text;color:transparent}
+p{margin:0}
+a{color:var(--plasma)}
+.lede{font-size:clamp(1rem,1.2vw,1.1rem);color:var(--ink-2);max-width:62ch}
+.tag{font-family:var(--f-data);font-size:.72rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--plasma);display:inline-flex;align-items:center;gap:.7em}
+.tag::before{content:"";width:18px;height:1px;background:currentColor}
+.note{font-family:var(--f-data);font-size:.68rem;letter-spacing:.08em;color:var(--ink-3);line-height:1.7}
+:focus-visible{outline:2px solid var(--plasma);outline-offset:3px}
+.btn{font-family:var(--f-body);font-weight:600;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center;gap:.6em;padding:.85em 1.7em;border:0;cursor:pointer;color:#fff;background:var(--plasma);text-decoration:none;border-radius:999px;transition:filter .2s,transform .15s;white-space:nowrap;flex:none}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{color:var(--ink);background:var(--hull);border:1px solid var(--rim-hi)}
+.btn.sm{padding:.6em 1.2em;font-size:.8rem}
+
+.head{padding-block:48px 10px;text-align:center;display:grid;justify-items:center;gap:12px}
+.badges{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;font-family:var(--f-data);font-size:.7rem;letter-spacing:.08em;color:var(--ink-2)}
+.badges span{display:inline-flex;align-items:center;gap:.5em}
+.badges svg{color:var(--pass);flex:none}
+
+#verify{padding-block:26px 60px}
+.split{display:grid;gap:20px;max-width:980px;margin-inline:auto}
+@media(min-width:1000px){.term{width:100%;max-width:640px;margin-inline:auto}}
+.cut{background:var(--hull);border:1px solid var(--rim);border-radius:20px;box-shadow:0 18px 40px -30px rgba(15,23,42,.3)}
+.term,.coa{--cut:20px;padding:22px;display:grid;gap:16px;min-width:0}
+.coa{--edge:var(--rim-hi);padding:12px;gap:0}
+.term form{display:flex;gap:8px;flex-wrap:wrap}
+.term form input{flex:1 1 170px;font-family:var(--f-data);letter-spacing:.06em;text-transform:uppercase}
+input{font:inherit;color:var(--ink);background:var(--void);border:1px solid var(--rim-hi);padding:.7em .85em;border-radius:0;width:100%;min-width:0}
+input:focus-visible{outline:2px solid var(--plasma);outline-offset:0;border-color:var(--plasma)}
+::placeholder{color:var(--ink-3);opacity:1}
+.msg{font-family:var(--f-data);font-size:.8rem;color:var(--ink-2);min-height:1.4em}
+.msg.bad{color:var(--fail)}
+.stamp{font-family:var(--f-data);font-size:.64rem;letter-spacing:.14em;color:var(--flag);border:1px solid currentColor;padding:.35em .65em;text-transform:uppercase;white-space:nowrap}
+.flabel{font-family:var(--f-data);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+
+/* certificate rendered as a paper document */
+.paper{background:#fff;border:1px solid var(--rim);border-radius:12px;padding:clamp(18px,3.4vw,32px);display:grid;gap:18px;box-shadow:0 14px 34px -22px rgba(15,23,42,.35);color:var(--ink)}
+.p-head{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--plasma);padding-bottom:14px}
+.p-brand{display:flex;gap:10px;align-items:center;color:var(--plasma)}
+.p-brand>div{display:grid;gap:2px}
+.p-name{font-family:var(--f-display);font-weight:700;font-size:.98rem;letter-spacing:.02em;color:var(--ink)}
+.p-name em{font-style:normal;color:var(--plasma)}
+.p-sub{font-family:var(--f-data);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.p-doc{display:grid;gap:3px;justify-items:end;text-align:right}
+.p-title{font-family:var(--f-display);font-weight:600;font-size:1.06rem}
+.p-id{font-family:var(--f-data);font-size:.74rem;letter-spacing:.1em;color:var(--ink-2)}
+.coa-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 18px;margin:0}
+.coa-meta div{display:grid;gap:2px}
+.coa-meta dt{font-family:var(--f-data);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.coa-meta dd{margin:0;font-family:var(--f-data);font-size:.82rem;font-variant-numeric:tabular-nums}
+.p-fig{margin:0;display:grid;gap:8px}
+.p-fig canvas{width:100%;height:200px;border:1px solid var(--rim);border-radius:6px;background:#fff}
+.p-fig figcaption{font-family:var(--f-data);font-size:.66rem;letter-spacing:.06em;color:var(--ink-3);line-height:1.5}
+.coa-rows{display:grid;gap:1px;background:var(--rim);border:1px solid var(--rim);border-radius:8px;overflow:hidden}
+.coa-rows>div{display:grid;grid-template-columns:2.1em minmax(0,1.15fr) minmax(0,.72fr) minmax(0,1.05fr) auto;gap:4px 12px;padding:8px 12px;background:#fff;font-size:.84rem;align-items:center}
+.coa-rows .hd{background:#f4f8fb;font-family:var(--f-data);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);padding-block:7px}
+.coa-rows .n{font-family:var(--f-data);color:var(--ink-3);font-size:.7rem}
+.coa-rows .tn{display:block;font-weight:500;line-height:1.3}
+.coa-rows .m{display:block;font-family:var(--f-data);font-size:.62rem;color:var(--ink-3);margin-top:1px}
+.coa-rows .spec,.coa-rows .res{font-family:var(--f-data);font-size:.74rem;color:var(--ink-2);font-variant-numeric:tabular-nums;line-height:1.45}
+.coa-rows .spec{color:var(--ink-3)}
+.coa-rows .ok{font-family:var(--f-data);font-size:.6rem;letter-spacing:.12em;color:var(--pass);border:1px solid currentColor;border-radius:99px;padding:.22em .6em;justify-self:end}
+@media(max-width:679px){
+  .coa-rows>div{grid-template-columns:2.1em minmax(0,1fr) auto}
+  .coa-rows .hd .spec,.coa-rows .hd .res{display:none}
+  .coa-rows .spec{grid-column:2/-1;grid-row:2}
+  .coa-rows .spec::before{content:"Spec · "}
+  .coa-rows .res{grid-column:2/-1;grid-row:3}
+  .coa-rows .ok{grid-column:3;grid-row:1}
+}
+.p-foot{display:flex;flex-wrap:wrap;gap:18px 28px;justify-content:space-between;align-items:flex-end;border-top:1px solid var(--rim);padding-top:16px}
+.p-sig{display:grid;gap:4px;justify-items:start}
+.p-ink{color:var(--ink-2)}
+.p-sigline{border-top:1px solid var(--rim-hi);padding-top:5px;font-family:var(--f-data);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.p-sigdate{font-family:var(--f-data);font-size:.72rem;color:var(--ink-3)}
+.p-fine{font-size:.7rem;color:var(--ink-3);max-width:76ch;margin:0;line-height:1.55}
+.p-actions{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:14px 8px 4px}
+.fp{display:flex;gap:14px;align-items:center}
+.fp canvas{width:56px;height:56px;flex:none;border:1px solid var(--rim-hi)}
+.fp code{font-family:var(--f-data);font-size:.62rem;letter-spacing:.04em;color:var(--ink-2);word-break:break-all;display:block;max-width:34ch}
+@media print{
+  body.print-coa .nav,
+  body.print-coa footer,
+  body.print-coa .head,
+  body.print-coa #verify .term,
+  body.print-coa .p-actions{display:none!important}
+  body.print-coa{background:#fff}
+  body.print-coa #verify{padding:0;background:#fff}
+  body.print-coa .split{display:block}
+  body.print-coa .coa{padding:0;border:0;background:none;box-shadow:none}
+  body.print-coa .paper{box-shadow:none;border:0;border-radius:0;padding:0}
+}
+</style>
+<style>
+/* real-record card */
+.rec-banner{font-family:var(--f-data);font-size:.78rem;letter-spacing:.04em;border-radius:8px;padding:10px 14px;line-height:1.6}
+.rec-banner.valid{background:color-mix(in srgb,var(--pass) 10%,transparent);color:var(--pass);border:1px solid color-mix(in srgb,var(--pass) 30%,transparent)}
+.rec-banner.superseded{background:color-mix(in srgb,var(--flag) 12%,transparent);color:var(--flag);border:1px solid color-mix(in srgb,var(--flag) 35%,transparent)}
+.rec-banner.pending,.rec-banner.failed{background:var(--hull-2);color:var(--ink-2);border:1px solid var(--rim-hi)}
+.rec-banner a{color:inherit;font-weight:600}
+.rec-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0}
+.rec-meta div{display:grid;gap:2px}
+.rec-meta dt{font-family:var(--f-data);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.rec-meta dd{margin:0;font-size:.9rem;font-weight:600;overflow-wrap:anywhere}
+.rec-img{width:100%;max-width:340px;border:1px solid var(--rim);border-radius:8px;display:block;background:var(--hull-2)}
+.rec-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.rec-table th,.rec-table td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--rim);vertical-align:top}
+.rec-table th{font-family:var(--f-data);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+.rec-pass{font-family:var(--f-data);font-size:.68rem;font-weight:600;letter-spacing:.08em}
+.rec-pass.ok{color:var(--pass)}.rec-pass.no{color:var(--fail)}
+.rec-links{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--f-data);font-size:.78rem}
+.rec-hash{font-family:var(--f-data);font-size:.72rem;color:var(--ink-2);overflow-wrap:anywhere;line-height:1.7}
+.drop{display:block;border:1.5px dashed var(--rim-hi);border-radius:10px;padding:16px;text-align:center;font-size:.88rem;color:var(--ink-2);cursor:pointer;transition:border-color .15s,background .15s}
+.drop.over,.drop:hover{border-color:var(--plasma);background:color-mix(in srgb,var(--plasma) 5%,transparent)}
+.drop input{display:none}
+.hashres{font-family:var(--f-data);font-size:.8rem;line-height:1.7;overflow-wrap:anywhere}
+.hashres b.ok{color:var(--pass)}.hashres b.no{color:var(--fail)}
+.rec-h{font-family:var(--f-display);font-size:.95rem;font-weight:700;margin:0}
+</style>
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Vanterra Labs home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#035db8"/><path d="M5.5 8.5h2.2c1.5 0 2.6 9.5 5.3 9.5s3.8-9.5 5.3-9.5h2.2" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg><span>Vanterra <em>Labs</em></span></a>
+    <nav class="links" id="navlinks" aria-label="Site">
+      <a href="/">Home</a>
+      <a href="/submit">Testing Services</a>
+      <a href="/screening">Remote Screening</a>
+      <a href="/about">About Us</a>
+      <a href="/verify" aria-current="page">Verify COA</a>
+      <a class="m-only" href="/submit#cart">Cart <b class="mcount" id="navCartN" hidden>0</b></a>
+      <div class="sheet-ctas"><a class="btn ghost" href="/account" data-acct>Sign in</a><a class="btn" href="/account?mode=signup" data-signup>Sign up</a></div>
+    </nav>
+    <div class="navctas">
+      <a class="nico cartico" href="/submit#cart" aria-label="Cart"><b class="ncount" hidden>0</b><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4.2 6.5h11.6l-.9 10a1.6 1.6 0 0 1-1.6 1.5H6.7a1.6 1.6 0 0 1-1.6-1.5z" stroke-linejoin="round"/><path d="M7 8.5v-3a3 3 0 0 1 6 0v3" stroke-linecap="round"/></svg></a>
+      <a class="nico" href="/account" aria-label="Account" data-accticon><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="6.6" r="3.1"/><path d="M3.9 16.8c1-3.1 3.4-4.7 6.1-4.7s5.1 1.6 6.1 4.7" stroke-linecap="round"/></svg></a>
+      <a class="btn" href="/account" data-signin>Login / Sign Up</a>
+    </div>
+    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap head">
+    <p class="tag">Verify</p>
+    <h1 class="h1">Verify <span class="grad">Certificate of Analysis</span></h1>
+    <p class="lede">Enter the report ID printed on a certificate to retrieve the results it was issued with. An example ID is prefilled.</p>
+    <div class="badges">
+      <span><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l5.5 2v4.3c0 3.3-2.2 6-5.5 7.7-3.3-1.7-5.5-4.4-5.5-7.7V3z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 8l1.8 1.8L10.8 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg> SHA-256 fingerprint on every report</span>
+      <span><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5.5L13 5v9.5H4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.5 1.5V5H13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg> PDF download available</span>
+    </div>
+  </div>
+
+  <section id="verify">
+    <div class="wrap">
+      <div class="split">
+        <div class="term cut">
+          <form id="vForm" novalidate>
+            <input id="vId" name="report" aria-label="Report ID" value="VTL-DEMO-20X" autocomplete="off" spellcheck="false" maxlength="24">
+            <button class="btn" type="submit">Verify</button>
+          </form>
+          <p class="msg" id="vMsg" role="status">Demo certificate loaded — an illustrative example, not an issued report.</p>
+          <p class="note">Example ID: VTL-DEMO-20X. The report ID is printed in the top right corner of every certificate.</p>
+        </div>
+        <article class="coa cut" id="coa">
+          <div class="paper">
+            <header class="p-head">
+              <div class="p-brand">
+                <svg width="30" height="30" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#035db8"/><path d="M5.5 8.5h2.2c1.5 0 2.6 9.5 5.3 9.5s3.8-9.5 5.3-9.5h2.2" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg>
+                <div><span class="p-name">Vanterra <em>Labs</em></span><span class="p-sub">Analytical testing laboratory</span></div>
+              </div>
+              <div class="p-doc">
+                <span class="p-title">Certificate of analysis</span>
+                <span class="p-id" id="coaId">VTL-DEMO-20X</span>
+              </div>
+            </header>
+            <dl class="coa-meta" id="coaMeta"></dl>
+            <figure class="p-fig">
+              <canvas id="coaChroma" role="img" aria-label="Certificate chromatogram: a single dominant peak with minor impurity peaks, integrated as area percent."></canvas>
+              <figcaption id="coaCap">Figure 1 · RP-HPLC, UV 214 nm — representative injection.</figcaption>
+            </figure>
+            <div class="coa-rows" id="coaRows"></div>
+            <div class="p-foot">
+              <div class="p-sig">
+                <svg class="p-ink" viewBox="0 0 120 34" width="108" height="31" aria-hidden="true"><path d="M6 26c10-14 16-20 18-16s-6 16-2 17 10-13 14-13-2 12 2 12 8-10 12-10-1 9 3 9 7-7 11-7-1 7 3 7 9-6 17-7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span class="p-sigline">Quality control · reviewed and approved</span>
+                <span class="p-sigdate" id="coaIssued">Issued 2026-11-04</span>
+              </div>
+              <div class="fp"><canvas id="fpCanvas" width="56" height="56" aria-hidden="true"></canvas><div><span class="flabel" style="margin:0">Report fingerprint · SHA-256</span><code id="fpHex">computing</code></div></div>
+            </div>
+            <p class="p-fine">Illustrative example certificate with generated data. Results apply to the samples submitted. Analytical testing is not regulatory approval and does not establish that any material is safe or effective for human or veterinary use.</p>
+          </div>
+          <div class="p-actions">
+            <button class="btn ghost" id="coaPrint" type="button">Save as PDF</button>
+            <span class="stamp">Illustrative example</span>
+          </div>
+        </article>
+        <article class="coa cut" id="rec" hidden>
+          <div class="paper">
+            <div class="rec-banner" id="recBanner"></div>
+            <header class="p-head">
+              <div class="p-brand">
+                <svg width="30" height="30" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#035db8"/><path d="M5.5 8.5h2.2c1.5 0 2.6 9.5 5.3 9.5s3.8-9.5 5.3-9.5h2.2" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg>
+                <div><span class="p-name">Vanterra <em>Labs</em></span><span class="p-sub">Analytical testing laboratory</span></div>
+              </div>
+              <div class="p-doc">
+                <span class="p-title">Certificate record</span>
+                <span class="p-id" id="recId"></span>
+              </div>
+            </header>
+            <dl class="rec-meta" id="recMeta"></dl>
+            <img class="rec-img" id="recImg" alt="Certificate image" hidden>
+            <div id="recResults"></div>
+            <div class="rec-links" id="recLinks"></div>
+            <p class="rec-hash" id="recHash"></p>
+            <div>
+              <p class="rec-h" style="margin-bottom:8px">Check a PDF against this record</p>
+              <label class="drop" id="recDrop">
+                <input type="file" id="recFile" accept="application/pdf">
+                Drop the certificate PDF here, or click to choose a file. It is hashed in your browser — nothing is uploaded — and compared with the SHA-256 fingerprint recorded when the certificate was issued.
+              </label>
+              <p class="hashres" id="recHashRes" role="status"></p>
+            </div>
+            <p class="p-fine">A certificate attests to the analytical results for the batch tested. It is not a safety, efficacy, or regulatory approval.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="fcard">
+    <div class="fgrid">
+      <div class="fabout">
+        <a class="brand" href="/"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#035db8"/><path d="M5.5 8.5h2.2c1.5 0 2.6 9.5 5.3 9.5s3.8-9.5 5.3-9.5h2.2" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg><span>Vanterra <em>Labs</em></span></a>
+        <p>Analytical testing for research-use-only materials. Results apply to the samples submitted and do not constitute approval for human or veterinary use.</p>
+      </div>
+      <nav aria-label="Footer">
+        <div><b>Services</b><a href="/submit">Submit Samples</a><a href="/screening">Remote Screening</a><a href="/simulator">Simulator</a></div>
+        <div><b>Results</b><a href="/verify">Verify COA</a><a href="/account">Account</a></div>
+        <div><b>Company</b><a href="/about">About Us</a><a href="/#process">How It Works</a><a href="/#faq">FAQ</a></div>
+      </nav>
+    </div>
+    <div class="fbase"><p>© 2026 Vanterra Labs. For research use only.</p></div>
+  </div>
+</footer>
+
+<script src="/coa.js" defer></script>
+<script>
+(() => { 'use strict';
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const css = getComputedStyle(document.documentElement);
+const tok = n => css.getPropertyValue(n).trim();
+const C = { void: tok('--void'), rim: tok('--rim'), rimHi: tok('--rim-hi'), ink: tok('--ink'), ink2: tok('--ink-2'), ink3: tok('--ink-3'), plasma: tok('--plasma'), uv: tok('--uv') };
+const FONT = tok('--f-data');
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const rnd = seed => () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+const pad2 = n => String(n).padStart(2, '0');
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+function fit(cv) {
+  const r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+  const pw = Math.round(w * d), ph = Math.round(h * d);
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+  return { g, w, h };
+}
+/* nav */
+const menuBtn = $('#menu'), links = $('#navlinks');
+menuBtn.addEventListener('click', () => { const open = links.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', open); document.body.classList.toggle('menu-open', open); });
+const closeMenu = () => { links.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); document.body.classList.remove('menu-open'); };
+document.addEventListener('click', e => { if (document.body.classList.contains('menu-open') && !e.target.closest('.nav')) closeMenu(); });
+window.addEventListener('resize', () => { if (innerWidth >= 960) closeMenu(); }, { passive: true });
+links.addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
+try { const c = JSON.parse(localStorage.getItem('vtl-cart') || '[]'); if (Array.isArray(c) && c.length) document.querySelectorAll('#navCartN,.ncount').forEach(b => { b.textContent = Math.min(99, c.length); b.hidden = false; }); } catch (e) { /* storage optional */ }
+try { if (localStorage.getItem('vtl-user')) { $$('[data-acct]').forEach(a => a.textContent = 'My profile'); $$('[data-signup],[data-signin]').forEach(a => a.hidden = true); } } catch (e) { /* storage optional */ }
+
+/* ---------- the example certificate ---------- */
+const VIALS_OK = [100.4, 98.9, 101.2, 99.6, 100.8, 98.4, 101.6, 99.9, 100.3, 99.1];
+const rsd = a => { const m = a.reduce((s, v) => s + v, 0) / a.length; return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1)) / m * 100; };
+const BPC = { name: 'BPC-157', mass: 1419.5, rt: 11.6, label: 10, purity: 99.2 };
+const ASSAYS = [
+  { name: 'Identity', method: 'LC-MS with electrospray ionization', ref: 'Intact mass against theoretical', ok: c => `${(c.mass + .2).toFixed(1)} Da · matches ${c.name}` },
+  { name: 'Purity', method: 'RP-HPLC with UV detection at 214 nm', ref: 'Area-percent integration', ok: c => `${c.purity.toFixed(1)} area%` },
+  { name: 'Net peptide content', method: 'Quantitative HPLC against a reference standard', ref: 'Result against label claim', ok: c => `${(c.label * .994).toFixed(2)} mg · 99.4% of label` },
+  { name: 'Bacterial endotoxins', method: 'LAL kinetic chromogenic assay', ref: 'USP <85>', ok: () => '< 0.05 EU/mg' },
+  { name: 'Heavy metals', method: 'ICP-MS', ref: 'USP <232> and <233>, ICH Q3D', ok: () => 'Pb, Cd, As, Hg below limits' },
+  { name: 'Sterility', method: 'Culture in two media, 14-day incubation', ref: 'USP <71>', ok: () => 'No growth · 14 days' },
+  { name: 'Vial-to-vial conformity', method: 'Individual assay of multiple vials', ref: 'Mean, range and % RSD', ok: () => `RSD ${rsd(VIALS_OK).toFixed(1)}% · 10 vials` },
+  { name: 'Fentanyl screen', method: 'Targeted LC-MS/MS', ref: 'MRM 337.2 → 188.1 and 105.1', ok: () => 'Not detected' },
+  { name: 'Residual solvents', method: 'Headspace gas chromatography', ref: 'USP <467>, ICH Q3C', ok: () => 'All below ICH Q3C limits' },
+  { name: 'Water content', method: 'Karl Fischer titration', ref: 'USP <921>', ok: () => '4.1% w/w' },
+  { name: 'Counter-ion content', method: 'Ion chromatography', ref: 'TFA and acetate', ok: () => 'Acetate 6.2% w/w' },
+  { name: 'Sequence confirmation', method: 'LC-MS/MS fragmentation', ref: 'b- and y-ion ladder', ok: () => 'b/y ladder complete · 100% coverage' },
+  { name: 'Container closure integrity', method: 'Vacuum decay leak test', ref: 'USP <1207>', ok: () => 'No leak · 3 Pa rise' },
+  { name: 'Solubility and clarity', method: 'Timed reconstitution with visual inspection', ref: 'Completeness and clarity', ok: () => 'Clear in 18 s · colorless' },
+  { name: 'pH', method: 'Potentiometric pH of the reconstituted solution', ref: 'USP <791>', ok: () => 'pH 6.1 · in range' },
+  { name: 'Appearance', method: 'Visual inspection of the lyophilized cake', ref: 'Color, form and collapse', ok: () => 'White, intact cake · conforms' },
+  { name: 'Visible particulates', method: 'Inspection against black and white backgrounds', ref: 'USP <790>', ok: () => 'No visible particles' },
+  { name: 'Subvisible particulates', method: 'Light obscuration particle count', ref: 'USP <788>', ok: () => '412 at ≥ 10 µm · 18 at ≥ 25 µm' },
+  { name: 'Aggregates', method: 'Size-exclusion chromatography', ref: 'High-molecular-weight species', ok: () => 'HMW 0.3% · monomer 99.7%' },
+  { name: 'Chiral purity', method: 'Chiral GC-MS after hydrolysis', ref: 'Enantiomer content per amino acid', ok: () => 'Mirror form ≤ 0.3% per residue' }
+];
+ASSAYS.forEach((a, i) => { a.n = i + 1; });
+const DEMO = { id: 'VTL-DEMO-20X', c: BPC, mg: 10, lot: 'DEMO-0428', issued: '2026-11-04' };
+/* Figure 1: the lot's chromatogram, drawn in document style (white paper, printed axes) */
+const coaFig = (() => {
+  const cv = $('#coaChroma');
+  let last = null;
+  function draw(rt, purity) {
+    if (!cv) return;
+    last = [rt, purity];
+    const { g, w: W, h: H } = fit(cv);
+    const TMAX = 20, L = 46, R = 14, T = 18, B = 26;
+    const X = v => L + v / TMAX * (W - L - R), Y = v => H - B - clamp(v, 0, 1.04) * (H - T - B);
+    const Hs = 1.66 * (100 - purity) / purity;
+    const imp = [[rt * .33, .30 * Hs], [rt * .78, .46 * Hs], [Math.min(19, rt * 1.22), .24 * Hs]];
+    const pkf = (t, c, h, wl, wr) => { const d = t - c; const wq = d > 0 ? wr : wl; return h * Math.exp(-d * d / (2 * wq * wq)); };
+    const sig = t => { let y = pkf(t, rt, 1, .14, .2); for (const q of imp) y += pkf(t, q[0], q[1], .11, .15); return y; };
+    g.clearRect(0, 0, W, H); g.font = `10px ${FONT}`; g.lineWidth = 1;
+    g.textAlign = 'right'; g.textBaseline = 'middle';
+    [0, .5, 1].forEach(v => { g.strokeStyle = v ? '#eaeff4' : '#c4cfda'; g.beginPath(); g.moveTo(L, Y(v) + .5); g.lineTo(W - R, Y(v) + .5); g.stroke(); g.fillStyle = '#75849b'; g.fillText(v ? String(v * 1000 | 0) : '0 mAU', L - 7, Y(v)); });
+    g.textAlign = 'center'; g.textBaseline = 'top';
+    [0, 5, 10, 15, 20].forEach(v => { g.strokeStyle = '#c4cfda'; g.beginPath(); g.moveTo(X(v) + .5, H - B); g.lineTo(X(v) + .5, H - B + 4); g.stroke(); g.fillStyle = '#75849b'; g.fillText(v === 20 ? '20 min' : String(v), v === 20 ? X(v) - 12 : X(v), H - B + 7); });
+    const N = 560, aImp = imp.map(() => 0);
+    for (let i = 0; i <= N; i++) { const t = i / N * TMAX; imp.forEach((q, j) => { aImp[j] += pkf(t, q[0], q[1], .11, .15); }); }
+    const sumImp = aImp.reduce((s, v) => s + v, 0) || 1;
+    g.beginPath(); g.moveTo(X(0), Y(0));
+    for (let i = 0; i <= N; i++) { const t = i / N * TMAX; g.lineTo(X(t), Y(sig(t))); }
+    g.lineTo(X(TMAX), Y(0)); g.closePath();
+    const fg = g.createLinearGradient(0, T, 0, H - B); fg.addColorStop(0, rgba(C.plasma, .26)); fg.addColorStop(1, rgba(C.uv, .03));
+    g.fillStyle = fg; g.fill();
+    g.beginPath();
+    for (let i = 0; i <= N; i++) { const t = i / N * TMAX, x = X(t), y = Y(sig(t) + .004 * Math.sin(t * 2.1)); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.strokeStyle = C.plasma; g.lineWidth = 1.6; g.lineJoin = 'round'; g.stroke();
+    imp.forEach((q, j) => {
+      const pct = (100 - purity) * aImp[j] / sumImp; if (pct < .02) return;
+      g.fillStyle = '#75849b'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = `9px ${FONT}`;
+      g.fillText(pct.toFixed(2) + '%', X(q[0]), Y(q[1]) - 6);
+    });
+    const px = X(rt), left = px > W * .6; g.textAlign = left ? 'right' : 'left'; g.textBaseline = 'alphabetic';
+    g.fillStyle = C.ink; g.font = `600 12px ${FONT}`; g.fillText(`${purity.toFixed(2)} area%`, px + (left ? -12 : 12), Y(.84));
+    g.fillStyle = '#75849b'; g.font = `10px ${FONT}`; g.fillText(`RT ${rt.toFixed(2)} min`, px + (left ? -12 : 12), Y(.84) + 14);
+  }
+  if (cv) new ResizeObserver(() => { if (last) draw(last[0], last[1]); }).observe(cv);
+  return { draw };
+})();
+function coaRender(coa) {
+  const meta = $('#coaMeta'), rows = $('#coaRows'); meta.textContent = ''; rows.textContent = '';
+  const P = coa ? coa.results[1].mean : DEMO.c.purity, n = coa ? coa.replicates : 20;
+  [['Sample', `${DEMO.c.name} · ${DEMO.mg} mg lyophilized vial`], ['Lot number', DEMO.lot], ['Report ID', DEMO.id],
+   ['Panel', '20X Full spectrum · 20 assays'], ['Replicates', `n = ${n} per quantitative assay`], ['Date issued', DEMO.issued]]
+    .forEach(r => { const d = el('div'); d.append(el('dt', '', r[0]), el('dd', '', r[1])); meta.append(d); });
+  const hd = el('div', 'hd');
+  hd.append(el('span', 'n', 'No.'), el('span', '', 'Test'), el('span', 'spec', 'Specification'), el('span', 'res', 'Result'), el('span', '', 'Status'));
+  rows.append(hd);
+  const items = coa
+    ? coa.results.map((x, i) => ({ n: i + 1, name: x.test, m: x.method || '', spec: x.spec || 'report', res: x.display, pass: x.pass !== false }))
+    : ASSAYS.map(a => ({ n: a.n, name: a.name, m: a.method, spec: a.ref, res: a.ok(DEMO.c), pass: true }));
+  const lines = items.map(x => {
+    const row = el('div'), nm = el('span');
+    nm.append(el('b', 'tn', x.name), el('span', 'm', x.m));
+    row.append(el('span', 'n', pad2(x.n)), nm, el('span', 'spec', x.spec), el('span', 'res', x.res), el('span', 'ok', x.pass ? 'PASS' : 'FLAG'));
+    rows.append(row);
+    return `${x.n}|${x.name}|${x.res}`;
+  });
+  coaFig.draw(DEMO.c.rt, P);
+  $('#coaCap').textContent = `Figure 1 · RP-HPLC, UV 214 nm — ${DEMO.c.name} ${DEMO.mg} mg, lot ${DEMO.lot}. Representative of n = ${n} injections; main peak RT ${DEMO.c.rt.toFixed(2)} min, mean purity ${P.toFixed(2)} area%.`;
+  const paint = (bytes, real) => {
+    const cv = $('#fpCanvas'), d = Math.min(window.devicePixelRatio || 1, 2); cv.width = cv.height = 56 * d;
+    const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = C.void; g.fillRect(0, 0, 56, 56);
+    for (let y = 0; y < 7; y++) for (let x = 0; x < 4; x++) {
+      const v = bytes[y * 4 + x]; if (v % 3 === 0) continue;
+      g.fillStyle = v % 3 === 1 ? C.plasma : C.uv; g.fillRect(x * 8, y * 8, 7, 7); g.fillRect((6 - x) * 8, y * 8, 7, 7);
+    }
+    $('#fpHex').textContent = Array.from(bytes.slice(0, 16), v => v.toString(16).padStart(2, '0')).join(' ') + (real ? '' : ' (local hash)');
+  };
+  const src = [DEMO.id, DEMO.lot, DEMO.issued].concat(lines).join('\n');
+  const fallback = () => { const r = rnd(src.length * 2654435761 >>> 0), b = new Uint8Array(32); for (let i = 0; i < src.length; i++) b[i % 32] = (b[i % 32] * 31 + src.charCodeAt(i) + (r() * 255 | 0)) & 255; paint(b, false); };
+  try { crypto.subtle.digest('SHA-256', new TextEncoder().encode(src)).then(buf => paint(new Uint8Array(buf), true), fallback); } catch (e) { fallback(); }
+}
+/* ---------- real verification: lab database ---------- */
+let CUR = null; // the report on screen
+
+const statusText = {
+  valid: 'VALID — this certificate is current.',
+};
+
+async function lookup(id) {
+  const msg = $('#vMsg'), coa = $('#coa'), rec = $('#rec');
+  msg.classList.remove('bad');
+  if (!id) { msg.textContent = 'Enter a report ID.'; msg.classList.add('bad'); coa.hidden = rec.hidden = true; return; }
+  if (id === DEMO.id) {
+    msg.textContent = 'Demo certificate — an illustrative example with generated data, not an issued report.';
+    coa.hidden = false; rec.hidden = true;
+    return;
+  }
+  msg.textContent = 'Looking up ' + id + '…'; coa.hidden = rec.hidden = true;
+  let r, data;
+  try { r = await fetch('/api/verify?id=' + encodeURIComponent(id)); data = await r.json(); }
+  catch (e) { msg.textContent = 'Could not reach the verification service. Try again.'; msg.classList.add('bad'); return; }
+  if (r.status === 404) { msg.textContent = `No report matches ${id}. Check the characters and try again.`; msg.classList.add('bad'); return; }
+  if (!r.ok) { msg.textContent = 'Verification error: ' + (data.error || r.status); msg.classList.add('bad'); return; }
+  CUR = data.report;
+  msg.textContent = `Report found. Issued ${String(data.report.created_at).slice(0, 10)}.`;
+  renderRecord(data.report);
+  rec.hidden = false;
+}
+
+function renderRecord(report) {
+  const file = '/api/certificate?id=' + encodeURIComponent(report.report_id);
+  $('#recId').textContent = report.report_id;
+  /* banner */
+  const banner = $('#recBanner');
+  banner.className = 'rec-banner ' + report.status;
+  banner.textContent = '';
+  if (report.status === 'superseded') {
+    banner.append('SUPERSEDED — this certificate has been replaced and is no longer current. ');
+    if (report.superseded_by) {
+      const a = el('a', '', 'View the replacement: ' + report.superseded_by);
+      a.href = '/verify?id=' + encodeURIComponent(report.superseded_by);
+      a.addEventListener('click', e => { e.preventDefault(); $('#vId').value = report.superseded_by; lookup(report.superseded_by); history.replaceState(null, '', a.href); });
+      banner.append(a);
+    }
+  } else banner.textContent = statusText[report.status] || report.status;
+  /* meta */
+  const meta = $('#recMeta'); meta.textContent = '';
+  const addMeta = (k, v) => { if (v == null || v === '') return; const d = el('div'); d.append(el('dt', '', k), el('dd', '', String(v))); meta.append(d); };
+  addMeta('Report ID', report.report_id);
+  addMeta('Panel', report.panel);
+  addMeta('Issued', String(report.created_at).slice(0, 10));
+  addMeta('Issued for', report.reseller_name);
+  addMeta('Lot', report.reseller_lot);
+  /* results */
+  renderResults(report.results, addMeta);
+  /* image */
+  const img = $('#recImg');
+  img.onerror = () => { img.hidden = true; };
+  img.src = file + '&type=png'; img.hidden = false;
+  /* links */
+  const links = $('#recLinks'); links.textContent = '';
+  const a = el('a', '', 'Certificate PDF ↗'); a.href = file; a.target = '_blank'; a.rel = 'noopener'; links.append(a);
+  /* hash readout */
+  const hash = $('#recHash');
+  hash.textContent = 'SHA-256: ' + (report.sha256 || '—');
+  $('#recHashRes').textContent = '';
+  $('#recFile').value = '';
+}
+
+function renderResults(results, addMeta) {
+  const box = $('#recResults'); box.textContent = '';
+  if (results == null) return;
+  let assays = null;
+  if (Array.isArray(results)) assays = results;
+  else if (typeof results === 'object') {
+    for (const [k, v] of Object.entries(results)) {
+      if (!assays && Array.isArray(v) && v.length && typeof v[0] === 'object' && (v[0].test || v[0].name)) { assays = v; continue; }
+      if (typeof v !== 'object') addMeta(k.replace(/_/g, ' '), v);
+    }
+  }
+  if (!assays || !assays.length) return;
+  const t = el('table', 'rec-table'), thead = el('thead'), tr = el('tr');
+  ['Test', 'Result', 'Specification', 'Status'].forEach(h => tr.append(el('th', '', h)));
+  thead.append(tr); t.append(thead);
+  const tb = el('tbody');
+  for (const a of assays) {
+    const row = el('tr');
+    row.append(el('td', '', a.test || a.name || ''), el('td', '', a.result != null ? String(a.result) : ''), el('td', '', a.spec || 'report'));
+    const st = el('td');
+    if (a.pass !== undefined) st.append(el('span', 'rec-pass ' + (a.pass ? 'ok' : 'no'), a.pass ? 'PASS' : 'FLAG'));
+    row.append(st);
+    tb.append(row);
+  }
+  t.append(tb); box.append(t);
+}
+
+/* visitor-side PDF check: the file is hashed locally and never uploaded */
+async function checkPdf(file) {
+  const out = $('#recHashRes'); out.textContent = '';
+  if (!CUR || !file) return;
+  if (file.size > 50_000_000) { out.textContent = 'File too large.'; return; }
+  out.textContent = 'Hashing ' + file.name + ' locally…';
+  const buf = await file.arrayBuffer();
+  const digest = await crypto.subtle.digest('SHA-256', buf);
+  const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+  const ref = CUR.sha256 ? String(CUR.sha256).toLowerCase() : null;
+  out.textContent = '';
+  out.append('Your file: ' + hex, el('br'));
+  if (!ref) { out.append('No reference hash available for this report.'); return; }
+  const b = el('b', hex === ref ? 'ok' : 'no', hex === ref ? 'MATCH' : 'NO MATCH');
+  out.append(b, ` — compared with the SHA-256 on file for this report.`);
+  if (hex !== ref) out.append(el('br'), 'This file is not the certificate that was issued under ' + CUR.report_id + '.');
+}
+const drop = $('#recDrop');
+$('#recFile').addEventListener('change', () => checkPdf($('#recFile').files[0]));
+['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) checkPdf(f); });
+
+$('#vForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = $('#vId').value.trim().toUpperCase();
+  $('#vId').value = id;
+  lookup(id);
+});
+
+/* deep links for QR codes: /verify?id=VTL-…, also ?verify=VTL-… */
+const deepId = (new URLSearchParams(location.search).get('id') || new URLSearchParams(location.search).get('verify') || '').trim().toUpperCase();
+if (deepId && deepId !== DEMO.id) { $('#vId').value = deepId; lookup(deepId); }
+$('#coaPrint').addEventListener('click', () => {
+  document.body.classList.add('print-coa');
+  const done = () => document.body.classList.remove('print-coa');
+  addEventListener('afterprint', done, { once: true });
+  window.print();
+  setTimeout(done, 1500);
+});
+/* boot, then upgrade the example certificate with the COA engine once coa.js + peptides.json are in */
+coaRender(null);
+const coaUpgrade = () => {
+  if (!window.VTL || !VTL.ready) return;
+  VTL.ready.then(() => {
+    try { coaRender(VTL.generateCOA({ compound: DEMO.c.name, mg: DEMO.mg, lot: DEMO.lot, tier: 20 })); } catch (e) { /* keep the fallback render */ }
+  }, () => {});
+};
+if (window.VTL) coaUpgrade(); else addEventListener('DOMContentLoaded', coaUpgrade);
+})();
+</script>
+</body>
+</html>

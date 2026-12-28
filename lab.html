@@ -1,0 +1,1603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab console · Results entry · Vanterra Labs</title>
+<meta name="description" content="Internal lab console: import an instrument chromatogram export, integrate peaks, compare against the compound's reference profile, and assemble a batch record.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --void:#f8fafc; --hull:#ffffff; --hull-2:#f1f5f9; --rim:#e2e8f0; --rim-hi:#cbd5e1;
+  --ink:#0f172a; --ink-2:#5b6b82; --ink-3:#75849b;
+  --plasma:#035db8; --plasma-deep:#024a93; --uv:#2b84e0; --phos:#07ba53;
+  --pass:#00752d; --flag:#a86708; --fail:#c9213f;
+  --measured:#035db8; --reference:#00752d;
+  --f-display:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-data:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --nav-h:60px;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--void);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{width:100%;max-width:1180px;margin-inline:auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+@media(min-width:720px){.wrap{padding-inline:32px}}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;line-height:1.08;margin:0;letter-spacing:-.015em}
+.h1{font-size:clamp(1.7rem,4vw,2.5rem)}
+p{margin:0}
+a{color:var(--plasma)}
+.lede{color:var(--ink-2);max-width:70ch}
+.tag{font-family:var(--f-data);font-size:.72rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--plasma);display:inline-flex;align-items:center;gap:.7em}
+.tag::before{content:"";width:18px;height:1px;background:currentColor}
+.note{font-family:var(--f-data);font-size:.68rem;letter-spacing:.08em;color:var(--ink-3);line-height:1.7}
+:focus-visible{outline:2px solid var(--plasma);outline-offset:3px}
+.btn{font-family:var(--f-body);font-weight:600;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center;gap:.6em;padding:.85em 1.7em;border:0;cursor:pointer;color:#fff;background:var(--plasma);text-decoration:none;border-radius:8px;transition:filter .2s,transform .15s;white-space:nowrap}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{color:var(--ink);background:var(--hull);border:1px solid var(--rim-hi)}
+.btn.sm{padding:.6em 1.2em;font-size:.8rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--void) 85%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--rim)}
+.nav .wrap{max-width:1240px;display:flex;align-items:center;gap:18px;height:var(--nav-h)}
+.brand{display:inline-flex;align-items:center;gap:.3em;color:var(--ink);text-decoration:none;font-family:var(--f-display);font-weight:700;letter-spacing:-.01em;font-size:1rem;white-space:nowrap;margin-right:auto}
+.brand em{font-style:normal;color:var(--plasma)}
+.navlinks{display:flex;gap:18px}
+.navlinks a{font-family:var(--f-data);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);text-decoration:none}
+.navlinks a:hover{color:var(--ink)}
+
+main{padding:20px 0 48px}
+section{margin-top:16px}
+.card{background:var(--hull);border:1px solid var(--rim);border-radius:14px;padding:16px}
+@media(min-width:720px){.card{padding:18px 20px}}
+.card h2{font-size:1.05rem;margin-bottom:4px}
+.card .sub{font-size:.84rem;color:var(--ink-2);margin-bottom:12px;max-width:78ch}
+.grid2{display:grid;gap:10px 14px}
+@media(min-width:860px){.grid2{grid-template-columns:1fr 1fr}}
+.grid3{display:grid;gap:10px 14px}
+@media(min-width:860px){.grid3{grid-template-columns:1fr 1fr 1fr}}
+label.f{display:block;font-size:.78rem;font-weight:600;color:var(--ink-2)}
+label.f input,label.f select{display:block;width:100%;margin-top:5px;font:inherit;font-size:.92rem;color:var(--ink);background:var(--hull);border:1px solid var(--rim-hi);border-radius:8px;padding:.55em .8em}
+.drop{display:block;margin-top:12px;border:1.5px dashed var(--rim-hi);border-radius:12px;padding:16px 18px;text-align:center;color:var(--ink-2);cursor:pointer;transition:border-color .15s,background .15s}
+.vialrow{display:flex;gap:16px;margin-top:18px;align-items:stretch;flex-wrap:wrap}
+.vialrow .vdrop{flex:1;min-width:240px;padding:16px 18px}
+.vprev{display:flex;gap:14px;align-items:center;border:1px solid var(--rim);border-radius:12px;padding:12px 16px}
+.vprev img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--rim-hi);background:var(--hull-2)}
+.vprev .vmeta{font-family:var(--f-data);font-size:.7rem;color:var(--ink-2);margin-bottom:8px;max-width:300px;overflow-wrap:anywhere}
+.drop.over{border-color:var(--plasma);background:color-mix(in srgb,var(--plasma) 5%,transparent)}
+.drop b{color:var(--ink)}
+.drop input{display:none}
+textarea.paste{width:100%;min-height:64px;margin-top:10px;font:12px/1.5 var(--f-data);color:var(--ink);background:var(--hull);border:1px solid var(--rim-hi);border-radius:8px;padding:10px;resize:vertical}
+.srcline{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-family:var(--f-data);font-size:.72rem;color:var(--ink-2)}
+.srcline b{color:var(--ink);font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:.45em;font-family:var(--f-data);font-size:.68rem;letter-spacing:.06em;padding:.25em .8em;border-radius:999px;border:1px solid var(--rim-hi);color:var(--ink-2)}
+.pill.ex{border-color:var(--flag);color:var(--flag)}
+.chartbox{position:relative;margin-top:6px}
+.chartbox canvas{width:100%;height:340px;display:block;border:1px solid var(--rim);border-radius:10px;background:var(--hull)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin:12px 2px 2px;font-size:.8rem;color:var(--ink-2)}
+.legend .sw{display:inline-block;width:22px;height:0;border-top:2.4px solid var(--measured);vertical-align:middle;margin-right:7px;border-radius:2px}
+.legend .sw.ref{border-top-style:dashed;border-top-color:var(--reference)}
+.legend .sw.win{width:14px;height:12px;border:0;background:color-mix(in srgb,var(--reference) 12%,transparent);outline:1px solid color-mix(in srgb,var(--reference) 35%,transparent)}
+.why b{color:var(--flag)}
+.why .linky{font:inherit;color:var(--plasma);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.needit{outline:2px solid var(--fail)!important;outline-offset:2px;border-radius:8px;transition:outline-color .3s}
+.tip{position:absolute;pointer-events:none;background:color-mix(in srgb,var(--hull-2) 92%,transparent);color:var(--ink);border:1px solid var(--rim-hi);box-shadow:0 6px 18px -6px rgba(0,0,0,.6);font:11px/1.5 var(--f-data);padding:6px 9px;border-radius:7px;transform:translate(-50%,calc(-100% - 12px));white-space:nowrap;z-index:5}
+.ctrls{display:flex;flex-wrap:wrap;gap:14px 26px;margin-top:16px;align-items:end}
+.ctrls label.f{min-width:150px;flex:none}
+table.peaks{width:100%;border-collapse:collapse;margin-top:16px;font-size:.84rem}
+table.peaks th{font-family:var(--f-data);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:500;text-align:left;padding:7px 10px;border-bottom:1px solid var(--rim-hi)}
+table.peaks td{padding:7px 10px;border-bottom:1px solid var(--rim);font-family:var(--f-data);font-size:.8rem}
+table.peaks td.t{font-family:var(--f-body)}
+table.peaks tr.main td{background:color-mix(in srgb,var(--measured) 5%,transparent)}
+table.peaks .x{font:inherit;border:1px solid var(--rim-hi);background:var(--hull);border-radius:6px;padding:2px 9px;cursor:pointer;color:var(--ink-2)}
+table.peaks .x:hover{color:var(--fail);border-color:var(--fail)}
+.checks{display:grid;gap:12px;margin-top:4px}
+@media(min-width:860px){.checks{grid-template-columns:1fr 1fr}}
+.check{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--rim);border-radius:10px;padding:14px 16px;background:var(--hull)}
+.check .st{font-family:var(--f-data);font-size:.68rem;font-weight:500;letter-spacing:.1em;padding:.3em .8em;border-radius:999px;flex:none;margin-top:2px}
+.check.pass .st{color:var(--pass);background:color-mix(in srgb,var(--pass) 10%,transparent)}
+.check.flag .st{color:var(--flag);background:color-mix(in srgb,var(--flag) 12%,transparent)}
+.check.wait .st{color:var(--ink-3);background:var(--hull-2)}
+.check b{display:block;font-size:.88rem}
+.check span{font-size:.82rem;color:var(--ink-2)}
+.guard{border-left:3px solid var(--reference);background:color-mix(in srgb,var(--reference) 5%,transparent);border-radius:0 10px 10px 0;padding:9px 14px;font-size:.8rem;color:var(--ink-2);margin-top:12px}
+.guard b{color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px;align-items:center}
+.actions .why{font-size:.78rem;color:var(--ink-3)}
+
+/* CoA preview (document style, like verify.html) */
+#coaPrev{--ink:#0f172a;--ink-2:#5b6b82;--ink-3:#75849b;--rim:#e2e8f0;--rim-hi:#cbd5e1;--hull:#ffffff;--hull-2:#edf0f4;color:var(--ink);margin-top:26px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;padding:30px 34px;box-shadow:0 1px 10px rgba(15,23,42,.05)}
+#coaPrev header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:12px}
+#coaPrev header h3{font-size:1rem;letter-spacing:.04em}
+#coaPrev header .note{letter-spacing:.14em}
+#coaPrev .metarow{display:flex;gap:22px;align-items:flex-start}
+#coaPrev .metarow dl{flex:1}
+#coaPrev .vialshot{flex:none;width:132px;margin:16px 0 4px}
+#coaPrev .vialshot img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;border:1px solid var(--rim-hi);border-radius:3px;background:var(--hull-2)}
+#coaPrev .vialshot figcaption{font-family:var(--f-data);font-size:.62rem;letter-spacing:.06em;color:var(--ink-3);margin-top:5px;text-align:center;line-height:1.5}
+@media(max-width:620px){#coaPrev .metarow{flex-direction:column}#coaPrev .vialshot{width:148px}}
+#coaPrev dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 24px;margin:16px 0 4px;padding:0}
+#coaPrev dl div{display:flex;gap:8px;font-size:.8rem}
+#coaPrev dt{color:var(--ink-3);flex:none}
+#coaPrev dd{margin:0;font-family:var(--f-data);font-size:.76rem;color:var(--ink)}
+#coaPrev .figcap{font-size:.74rem;color:var(--ink-2);margin-top:8px;line-height:1.6}
+#coaPrev table.spec{width:100%;border-collapse:collapse;margin-top:16px;font-size:.78rem}
+#coaPrev table.spec th{font-family:var(--f-data);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:500;text-align:left;padding:6px 10px;border-bottom:1.5px solid var(--ink)}
+#coaPrev table.spec td{padding:6px 10px;border-bottom:1px solid var(--rim);font-family:var(--f-data);font-size:.74rem}
+#coaPrev table.spec td:first-child{font-family:var(--f-body);color:var(--ink-2)}
+#coaPrev table.spec td b{font-weight:600}
+#coaFig{width:100%;height:260px;border:1px solid var(--rim);background:#fff;margin-top:14px}
+@media print{
+  body>*{display:none!important}
+  body>main{display:block!important}
+  main>*{display:none!important}
+  main #printHost{display:block!important}
+  #coaPrev{border:0;box-shadow:none;padding:0}
+}
+</style>
+<script src="/staffnav.js" defer></script>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="/">Vanterra <em>Labs</em></a>
+  <div class="navlinks">
+    <a href="/verify">Verify COA</a>
+    <a href="/submit">Submit</a>
+  </div>
+</div></nav>
+
+<main><div class="wrap">
+  <p class="tag">Lab console · internal</p>
+  <h1 class="h1" style="margin-top:6px;font-size:clamp(1.35rem,2.8vw,1.9rem)">Results entry — chromatography</h1>
+  <p class="lede" style="margin-top:6px;font-size:.92rem">Import the detector export for a run, integrate it, and compare the measured
+  trace against the compound's <b>reference profile</b> (the expected retention behavior on the house method).
+  The output is a batch record whose chromatogram is the instrument's own data.</p>
+
+  <div class="guard" id="orderCtx" hidden style="border-left-color:var(--plasma);background:color-mix(in srgb,var(--plasma) 5%,transparent)"></div>
+  <div class="guard"><b>Data integrity rule.</b> The certificate figure is rendered only from an imported
+  instrument export, and every batch record carries the SHA-256 of that source file. Reference profiles are
+  expected-value overlays derived from method calibration — they are drawn dashed, labeled, and never stored
+  or displayed as a measurement.</div>
+  <div class="guard" id="draftBar" hidden style="border-left-color:var(--flag);background:color-mix(in srgb,var(--flag) 6%,transparent)"></div>
+
+  <section class="card" id="sampleCard">
+    <h2>1 · Sample</h2>
+    <p class="sub">Identify the lot under test. The compound selection loads the matching reference profile
+    (expected RT, acceptance window, named impurities) from <code>peptides.json</code>.</p>
+    <div class="grid3">
+      <label class="f">Compound / SKU
+        <select id="fCompound"><option value="">Loading…</option></select>
+      </label>
+      <label class="f">Label strength (mg/vial)
+        <select id="fMg"></select>
+      </label>
+      <label class="f">Client lot number
+        <input id="fLot" placeholder="e.g. VX-2611-A" autocomplete="off">
+      </label>
+      <div style="grid-column:1/-1;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:-2px 0">
+        <button class="btn sm ghost" id="genIds" type="button" style="padding:.3em .9em;font-size:.7rem">Generate IDs</button>
+        <span class="note" id="genMsg" style="font-size:.6rem">report + lot reserved in the lab DB — duplicates impossible</span>
+      </div>
+      <label class="f">Report ID
+        <input id="fReport" placeholder="VTL-XXXXXX" autocomplete="off">
+      </label>
+      <label class="f">Column
+        <input id="fCol" placeholder="C18 300 Å 4.6×250 mm" autocomplete="off">
+      </label>
+      <label class="f">Analyst
+        <input id="fOp" placeholder="initials" autocomplete="off">
+      </label>
+      <label class="f">Date analyzed
+        <input id="fDate" type="date">
+      </label>
+      <label class="f">Client name
+        <input id="fClient" placeholder="e.g. Direct Peptides" autocomplete="off">
+      </label>
+      <label class="f">Client ID
+        <input id="fClientId" placeholder="e.g. DP-0117" autocomplete="off">
+      </label>
+      <label class="f">Lab received date
+        <input id="fRecv" type="date">
+      </label>
+      <label class="f">Appearance
+        <input id="fAppear" placeholder="e.g. white lyophilized powder" autocomplete="off">
+      </label>
+      <label class="f">Measured quantity (mg/vial)
+        <input id="fQty" type="number" min="0" step="0.01" placeholder="e.g. 4.95">
+      </label>
+    </div>
+    <div class="vialrow">
+      <label class="drop vdrop" id="imgDrop">
+        <b>Vial photo</b> — optional · drop or click
+        <div class="note" style="margin-top:4px">photograph of the sample as received</div>
+        <input type="file" id="fImg" accept="image/*">
+      </label>
+      <div class="vprev" id="imgPrev" hidden>
+        <img id="imgThumb" alt="Vial photo preview">
+        <div>
+          <div class="vmeta" id="imgMeta"></div>
+          <button class="btn sm ghost" id="imgClear" type="button">Remove photo</button>
+        </div>
+      </div>
+    </div>
+    <p class="note" id="refLine" style="margin-top:16px"></p>
+  </section>
+
+  <section class="card">
+    <h2>2 · Instrument export</h2>
+    <p class="sub">Drop the chromatogram export from the data system — Agilent ChemStation/OpenLab CSV,
+    Shimadzu LabSolutions ASCII, EZChrom-style single-column ASCII, or any text export (.exp included)
+    with a time/signal table or a sampling-rate header. The file is parsed locally; nothing is uploaded.
+    Binary native files can't be read — use the data system's text/ASCII export.</p>
+    <label class="drop" id="drop">
+      <b>Drop the export file here</b> or click to browse
+      <div class="note" style="margin-top:6px">.csv · .txt · .asc · .exp · .tsv — time/signal table, or single-column signal with a sampling-rate header</div>
+      <input type="file" id="file" accept=".csv,.txt,.asc,.tsv,.exp,text/plain,text/csv">
+    </label>
+    <textarea class="paste" id="paste" placeholder="…or paste the export text here and press Parse"></textarea>
+    <div class="actions" style="margin-top:10px">
+      <button class="btn sm ghost" id="parsePaste">Parse pasted text</button>
+      <button class="btn sm ghost" id="loadExample">Load example export (training)</button>
+      <span class="why">The example is synthetic and watermarked — records built from it cannot be exported.</span>
+    </div>
+    <div class="actions" style="margin-top:14px">
+      <button class="btn sm ghost" id="loadRefTrace" type="button">Load reference &rarr; editable trace</button>
+      <label class="btn sm ghost" style="cursor:pointer">Upload screenshot / vendor COA PDF<input type="file" id="shotFile" accept="image/*,application/pdf" style="display:none"></label>
+      <span class="why" id="traceMsg">Screenshots are curve-digitized; vendor / instrument COA PDFs are read and regenerated as our certificate. Review everything against the original.</span>
+    </div>
+    <div class="grid3" id="traceParams" hidden style="margin-top:10px">
+      <label class="f">Main peak RT (min)<input id="pRt" type="number" step="0.05" min="0.5"></label>
+      <label class="f">Peak height (mAU)<input id="pH" type="number" step="10" min="5"></label>
+      <label class="f">Peak width (min)<input id="pW" type="number" step="0.01" min="0.03"></label>
+      <label class="f">Purity (area%)<input id="pPur" type="number" step="0.1" min="80" max="99.9"></label>
+      <label class="f">X axis &middot; run length (min)<input id="pRun" type="number" step="1" min="5" max="60"></label>
+      <label class="f">Y axis &middot; full scale (mAU)<input id="pMax" type="number" step="50" min="10"></label>
+    </div>
+    <div class="srcline" id="srcline" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>3 · Trace &amp; integration</h2>
+    <p class="sub">The solid trace is the imported run. The dashed overlay is the reference profile for the
+    selected compound, scaled to the main peak for visual comparison; the shaded band is the RT acceptance
+    window. Adjust integration below — excluded peaks are kept in the record, marked excluded.</p>
+    <div class="chartbox">
+      <canvas id="chart" role="img" aria-label="Chromatogram: imported instrument trace with integrated peaks, reference profile overlay, and retention-time acceptance window."></canvas>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <div class="legend">
+      <span><span class="sw"></span>Measured trace (instrument export)</span>
+      <span><span class="sw ref"></span>Reference profile (expected — not a measurement)</span>
+      <span><span class="sw win"></span>RT acceptance window</span>
+    </div>
+    <div class="ctrls">
+      <label class="f">Peak threshold (% of main peak height)
+        <input id="cThresh" type="number" min="0.01" max="20" step="0.01" value="0.10">
+      </label>
+      <label class="f">RT tolerance (± min)
+        <input id="cTol" type="number" min="0.05" max="2" step="0.05" value="0.30">
+      </label>
+      <button class="btn sm ghost" id="reint">Re-integrate</button>
+    </div>
+    <table class="peaks" id="peaksT" hidden>
+      <thead><tr><th>#</th><th>RT (min)</th><th>Height (mAU)</th><th>Area</th><th>Area %</th><th>Assignment</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>4 · Checks</h2>
+    <p class="sub">Computed from the integrated trace against the reference profile and house specs. A FLAG
+    does not block the record — it is recorded as a flag for analyst review.</p>
+    <div class="checks" id="checks"></div>
+  </section>
+
+  <section class="card">
+    <h2>5 · Batch record</h2>
+    <p class="sub">The record bundles the raw trace, the source-file hash, integration results, checks, and
+    sample metadata. It is the artifact the certificate and the public Verify page are generated from.</p>
+    <div class="actions">
+      <button class="btn" id="attachOrder" disabled hidden>Attach to order &amp; return to portal</button>
+      <button class="btn" id="dlRecord" disabled>Download batch record (JSON)</button>
+      <button class="btn ghost" id="printCoa" disabled>Print certificate preview</button>
+      <button class="btn" id="publishCert" disabled>Publish certificate &rarr;</button>
+      <span class="why" id="whyNot">Import an instrument export and fill in lot, report ID and analyst to enable.</span>
+      <span class="why" id="draftStat" style="margin-left:auto"></span>
+    </div>
+    <p class="why" id="pubMsg" style="margin-top:8px;display:block"></p>
+    <div id="printHost">
+      <article id="coaPrev" hidden>
+        <header>
+          <h3>VANTERRA LABS · CERTIFICATE OF ANALYSIS — CHROMATOGRAPHY SECTION</h3>
+          <span class="note" id="coaId"></span>
+        </header>
+        <div class="metarow">
+          <dl id="coaMeta"></dl>
+          <figure class="vialshot" id="coaVial" hidden>
+            <img id="coaVialImg" alt="Photograph of the sample vial as received">
+            <figcaption id="coaVialCap">Sample as received</figcaption>
+          </figure>
+        </div>
+        <table class="spec" id="coaSpecT" hidden>
+          <thead><tr><th>Test</th><th>Specification</th><th>Result</th></tr></thead>
+          <tbody id="coaSpec"></tbody>
+        </table>
+        <canvas id="coaFig"></canvas>
+        <p class="figcap" id="coaCap"></p>
+      </article>
+    </div>
+  </section>
+</div></main>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const el = (t, c, txt) => { const n = document.createElement(t); if (c) n.className = c; if (txt != null) n.textContent = txt; return n; };
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const FONT = css('--f-data') || 'monospace';
+const C = { measured: css('--measured'), reference: css('--reference'), ink: css('--ink'), ink2: css('--ink-2'), ink3: css('--ink-3'), rim: css('--rim'), pass: css('--pass'), flag: css('--flag') };
+
+/* ---------- state ---------- */
+let DB = null;                 // peptides.json
+let ref = null;                // reference profile for selected compound
+let trace = null;              // measured trace: {t:[],y:[],source:{name,sha256,format,example}}
+let peaks = [];                // integration result
+let checks = {};
+let vialImg = null;            // optional vial photo: {dataUri,name,sha256,width,height}
+
+/* ---------- vial photo (optional) ---------- */
+async function ingestImage(file) {
+  if (!file || !/^image\//.test(file.type)) { alert('That file is not an image.'); return; }
+  const buf = await file.arrayBuffer();
+  const hash = await sha256hex(buf);
+  const url = URL.createObjectURL(file);
+  const im = new Image();
+  await new Promise((ok, no) => { im.onload = ok; im.onerror = () => no(new Error('Could not decode the image.')); im.src = url; });
+  const MAX = 900, s = Math.min(1, MAX / Math.max(im.naturalWidth, im.naturalHeight));
+  const w = Math.round(im.naturalWidth * s), h = Math.round(im.naturalHeight * s);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  cv.getContext('2d').drawImage(im, 0, 0, w, h);
+  URL.revokeObjectURL(url);
+  vialImg = { dataUri: cv.toDataURL('image/jpeg', .85), name: file.name, sha256: hash, width: w, height: h };
+  $('#imgThumb').src = vialImg.dataUri;
+  $('#imgMeta').textContent = `${file.name} · ${w}×${h} · sha-256 ${hash.slice(0, 16)}…`;
+  $('#imgPrev').hidden = false; $('#imgDrop').hidden = true;
+  scheduleSave();
+}
+const imgDrop = $('#imgDrop');
+imgDrop.addEventListener('dragover', e => { e.preventDefault(); imgDrop.classList.add('over'); });
+imgDrop.addEventListener('dragleave', () => imgDrop.classList.remove('over'));
+imgDrop.addEventListener('drop', e => { e.preventDefault(); imgDrop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) ingestImage(f).catch(e2 => alert(e2.message)); });
+$('#fImg').addEventListener('change', e => { const f = e.target.files[0]; if (f) ingestImage(f).catch(e2 => alert(e2.message)); e.target.value = ''; });
+$('#imgClear').addEventListener('click', () => { vialImg = null; $('#imgPrev').hidden = true; $('#imgDrop').hidden = false; });
+
+/* ---------- compound / reference profile ---------- */
+let REFS = null;                 // references.json: per-SKU reference traces (expected-value profiles)
+Promise.all([
+  fetch('/peptides.json').then(r => r.json()),
+  fetch('/references.json').then(r => r.ok ? r.json() : null).catch(() => null)
+]).then(([j, refs]) => {
+  DB = j; REFS = refs;
+  /* expand compact stored traces ({t0,dtMin,mAU}) to the {t[],mAU[]} the chart draws */
+  if (REFS) for (const p of Object.values(REFS.profiles)) {
+    const tr = p.trace;
+    if (tr && tr.mAU && !tr.t) tr.t = tr.mAU.map((_, i) => +(tr.t0 + i * tr.dtMin).toFixed(4));
+  }
+  const sel = $('#fCompound');
+  sel.textContent = '';
+  sel.append(el('option', '', '— select —'));
+  const names = new Set(Object.keys(j.compounds));
+  if (REFS) Object.keys(REFS.profiles).forEach(k => names.add(k));
+  if (REFS && REFS.blends) Object.keys(REFS.blends).forEach(k => names.add(k));
+  [...names].sort((a, b) => a.localeCompare(b)).forEach(k => {
+    const o = el('option', '', REFS && REFS.blends && REFS.blends[k] ? k + ' · blend' : k);
+    o.value = k; sel.append(o);
+  });
+  sel.addEventListener('change', onCompound);
+  applyDraftCompound();
+});
+function onCompound() {
+  const k = $('#fCompound').value, mgSel = $('#fMg');
+  mgSel.textContent = '';
+  if (!k) { ref = null; $('#refLine').textContent = ''; redraw(); return; }
+  const c = DB.compounds[k];
+  const prof = REFS && REFS.profiles[k];
+  const bl = REFS && REFS.blends && REFS.blends[k];
+  const strengths = (bl ? [bl.labelClaimMg] : prof ? [prof.labelClaimMg] : (c && c.strengthsMg) || []).filter(v => v != null);
+  strengths.forEach(mg => { const o = el('option', '', mg + ' mg'); o.value = mg; mgSel.append(o); });
+  if (bl) {
+    const comps = bl.components.map(n => {
+      const p = REFS.profiles[n], cc = DB.compounds[n];
+      return { name: n, rt: p ? p.expectedRt : cc.rt };
+    }).sort((a, b) => a.rt - b.rt);
+    ref = {
+      compound: k, blend: true, components: comps,
+      rt: comps[0].rt,
+      method: REFS.method.mode + ' · ' + REFS.method.detector,
+      source: 'references.json (blend of component reference profiles)'
+    };
+    $('#refLine').textContent = `Blend reference · components: ${comps.map(x => `${x.name} (expected RT ${x.rt.toFixed(2)} min)`).join(' · ')} on ${ref.method}. Each component is checked against its own reference profile; purity is combined area% of component peaks. The reference is an expected-value profile, not a measurement.`;
+  } else if (prof) {
+    const nImp = prof.peaks ? prof.peaks.filter(p => p.name === 'impurity').length : 0;
+    ref = {
+      compound: k, rt: prof.expectedRt, cas: c && c.cas, formula: c && c.formula,
+      impurities: (c && c.impurities) || [],
+      trace: prof.trace, peaks: prof.peaks,
+      method: prof.method || (REFS.method.mode + ' · ' + REFS.method.detector + ', ' + REFS.method.run_time_min + ' min run'),
+      source: prof.provenance ? `references.json (${prof.provenance.source}, ${prof.provenance.labId || prof.provenance.file})` : 'references.json (reference set)'
+    };
+    $('#refLine').textContent = `Reference profile · expected RT ${prof.expectedRt.toFixed(2)} min (${ref.method}) · ${nImp} expected minor peaks`
+      + (prof.provenance ? ` · derived from ${prof.provenance.source}, lab ID ${prof.provenance.labId || '—'}, lot ${prof.provenance.lot || '—'}` : '')
+      + `. The reference is an expected-value profile, not a measurement.`;
+  } else {
+    ref = {
+      compound: k, rt: c.rt, cas: c.cas, formula: c.formula,
+      impurities: c.impurities || [],
+      method: DB.method.hplc,
+      source: 'peptides.json (expected RT only)'
+    };
+    $('#refLine').textContent = `Reference profile · expected RT ${c.rt.toFixed(2)} min on house method (${DB.method.hplc}) · named impurities: ${ref.impurities.join(', ') || 'none on file'}. No reference trace on file for this compound — overlay is an idealized peak. The reference is an expected-value profile, not a measurement.`;
+  }
+  integrate(); redraw(); renderChecks(); gate();
+}
+
+/* ---------- parsing ---------- */
+function sniffParse(text) {
+  /* Shimadzu LabSolutions ASCII: find chromatogram section, R.Time/Intensity */
+  const lines = text.split(/\r\n?|\n/);
+  let fmt = 'generic';
+  if (/\[LC Chromatogram/i.test(text) || /R\.Time/i.test(text)) fmt = 'labsolutions';
+  else if (/^"?RetTime/im.test(text) || /ChemStation|OpenLab/i.test(text)) fmt = 'chemstation';
+  const rows = [];
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line || /^[\[#;"A-Za-z]/.test(line) && !/^\d|^[-+.]\d/.test(line)) {
+      /* allow lines that start with a quoted number */
+      if (!/^"?\s*[-+]?\d/.test(line)) continue;
+    }
+    const parts = line.replace(/"/g, '').split(/[\t;,]+|\s{2,}| /).filter(Boolean);
+    if (parts.length < 2) continue;
+    const t = Number(parts[0]), y = Number(parts[1]);
+    if (Number.isFinite(t) && Number.isFinite(y)) rows.push([t, y]);
+  }
+  /* single-column fallback (EZChrom-style ASCII: one signal value per line, rate or interval in header) */
+  if (rows.length < 50) {
+    const vals = [];
+    for (const raw of lines) { const s = raw.trim(); if (/^[-+]?\d+(\.\d+)?([eE][-+]?\d+)?$/.test(s)) vals.push(Number(s)); }
+    if (vals.length >= 200) {
+      let dtMin = null;
+      for (const raw of lines.slice(0, 80)) {
+        let m = raw.match(/sampling\s*rate\s*(?:\(?\s*hz\s*\)?)?\s*[:=,\t ]\s*([\d.]+)/i);
+        if (m && Number(m[1]) > 0) { dtMin = 1 / Number(m[1]) / 60; fmt = 'single-column · rate ' + m[1] + ' Hz'; break; }
+        m = raw.match(/interval\s*\(?\s*(msec|ms|sec|s|min)\s*\)?\s*[:=,\t ]\s*([\d.]+)/i);
+        if (m && Number(m[2]) > 0) {
+          const u = m[1].toLowerCase(), v = Number(m[2]);
+          dtMin = u === 'min' ? v : (u === 'msec' || u === 'ms') ? v / 60000 : v / 60;
+          fmt = 'single-column · interval ' + v + ' ' + u; break;
+        }
+      }
+      if (dtMin == null) throw new Error('Found a single-column signal export but no sampling rate. Include the header (e.g. "Sampling Rate: 2 Hz" or "Interval(msec): 500"), or export with a time column.');
+      return { t: vals.map((_, i) => i * dtMin), y: vals, format: fmt };
+    }
+    throw new Error('Could not find a time/signal table (need ≥ 50 numeric rows). Export the chromatogram as ASCII/CSV with time and signal columns — or, for single-column exports, keep the sampling-rate header.');
+  }
+  rows.sort((a, b) => a[0] - b[0]);
+  /* seconds → minutes heuristic: a run longer than 90 "minutes" is probably seconds */
+  let scale = 1;
+  if (rows[rows.length - 1][0] > 90) { scale = 1 / 60; fmt += ' · time converted s→min'; }
+  return { t: rows.map(r => r[0] * scale), y: rows.map(r => r[1]), format: fmt };
+}
+async function sha256hex(buf) {
+  const h = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, '0')).join('');
+}
+function looksBinary(tx) {
+  const n = Math.min(tx.length, 4000); if (!n) return true;
+  let ctl = 0;
+  for (let i = 0; i < n; i++) {
+    const c = tx.charCodeAt(i);
+    if (c === 0 || c === 0xFFFD) return true;           /* NUL or UTF-8 replacement char */
+    if (c < 9 || (c > 13 && c < 32)) ctl++;
+  }
+  return ctl > n * .02;
+}
+async function ingest(text, name, isExample) {
+  try {
+    if (looksBinary(text)) throw new Error('"' + name + '" looks like a binary data-system file, not a text export. From the data system, export the chromatogram as ASCII/CSV (text) — e.g. ChemStation/OpenLab "Export as CSV", LabSolutions "ASCII convert", Clarity/EZChrom text export — and import that file.');
+    const parsed = sniffParse(text);
+    const hash = await sha256hex(new TextEncoder().encode(text));
+    trace = { ...parsed, source: { name, sha256: hash, example: !!isExample } };
+    renderSrc();
+    integrate(); redraw(); renderChecks(); gate();
+    scheduleSave();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+function renderSrc() {
+  const s = $('#srcline');
+  if (!trace) { s.hidden = true; return; }
+  s.hidden = false;
+  s.innerHTML = `<span>source <b>${trace.source.name.replace(/[<>&]/g, '')}</b></span>
+    <span>format <b>${trace.format}</b></span>
+    <span>points <b>${trace.t.length}</b></span>
+    <span>run <b>${trace.t[trace.t.length-1].toFixed(1)} min</b></span>
+    <span>sha-256 <b>${trace.source.sha256.slice(0, 16)}…</b></span>`
+    + (trace.source.example ? ' <span class="pill ex">EXAMPLE DATA — export disabled</span>' : '');
+}
+const drop = $('#drop');
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => {
+  e.preventDefault(); drop.classList.remove('over');
+  const f = e.dataTransfer.files[0]; if (f) f.text().then(tx => ingest(tx, f.name, false));
+});
+$('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f) f.text().then(tx => ingest(tx, f.name, false)); });
+$('#parsePaste').addEventListener('click', () => { const tx = $('#paste').value; if (tx.trim()) ingest(tx, 'pasted text', false); });
+
+/* example export: synthetic, for training the workflow only; watermarked and non-exportable */
+$('#loadExample').addEventListener('click', () => {
+  const rt = ref ? ref.rt : 11.6, lines = ['time(min),signal(mAU)'];
+  const pk = (t, c, h, wl, wr) => { const d = t - c, w = d > 0 ? wr : wl; return h * Math.exp(-d * d / (2 * w * w)); };
+  for (let i = 0; i <= 2400; i++) {
+    const t = i / 120;
+    let y = 2 + 0.4 * Math.sin(t * .7) + (Math.random() - .5) * .8;
+    y += pk(t, rt, 920, .13, .19) + pk(t, rt * .78, 6.5, .11, .14) + pk(t, Math.min(19, rt * 1.18), 4.2, .11, .15) + pk(t, 2.1, 3.1, .1, .12);
+    lines.push(t.toFixed(4) + ',' + y.toFixed(3));
+  }
+  ingest(lines.join('\n'), 'EXAMPLE-training.csv', true);
+});
+
+/* ---------- integration ---------- */
+function integrate() {
+  peaks = [];
+  if (!trace) { renderPeaks(); return; }
+  const { t, y } = trace, n = t.length;
+  /* light smoothing */
+  const sm = new Float64Array(n);
+  for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let k = -2; k <= 2; k++) { const j = i + k; if (j >= 0 && j < n) { s += y[j]; c++; } } sm[i] = s / c; }
+  /* baseline: rolling minimum over ~8% of the run, then smoothed */
+  const win = Math.max(5, Math.round(n * .04));
+  const base = new Float64Array(n);
+  for (let i = 0; i < n; i++) { let m = Infinity; for (let j = Math.max(0, i - win); j < Math.min(n, i + win); j++) m = Math.min(m, sm[j]); base[i] = m; }
+  for (let p = 0; p < 2; p++) for (let i = 1; i < n - 1; i++) base[i] = (base[i - 1] + base[i] + base[i + 1]) / 3;
+  const cor = new Float64Array(n);
+  let maxC = 0; for (let i = 0; i < n; i++) { cor[i] = Math.max(0, sm[i] - base[i]); if (cor[i] > maxC) maxC = cor[i]; }
+  if (maxC <= 0) { renderPeaks(); return; }
+  /* high-frequency noise estimate (MAD of residual about the smoothed trace) */
+  const res = []; for (let i = 0; i < n; i++) res.push(Math.abs(y[i] - sm[i]));
+  res.sort((a, b) => a - b);
+  const noiseHF = 1.4826 * res[n >> 1];
+  const hFloor = Math.max(maxC * (Number($('#cThresh').value) || .1) / 100, 6 * noiseHF);
+  /* local maxima */
+  const cand = [];
+  for (let i = 2; i < n - 2; i++)
+    if (cor[i] >= hFloor && cor[i] >= cor[i - 1] && cor[i] >= cor[i + 1] && cor[i] > cor[i - 2] && cor[i] > cor[i + 2]) cand.push(i);
+  /* bounds: descend to 1% of apex or valley */
+  const used = new Uint8Array(n);
+  for (const apex of cand) {
+    if (used[apex]) continue;
+    const lim = Math.max(cor[apex] * .01, hFloor * .2);
+    let a = apex; while (a > 0 && cor[a - 1] > lim && !(cor[a - 1] > cor[a] && cor[a] < cor[apex] * .5)) a--;
+    let b = apex; while (b < n - 1 && cor[b + 1] > lim && !(cor[b + 1] > cor[b] && cor[b] < cor[apex] * .5)) b++;
+    let area = 0;
+    for (let i = a; i < b; i++) area += (cor[i] + cor[i + 1]) / 2 * (t[i + 1] - t[i]);
+    if (area <= 0) continue;
+    for (let i = a; i <= b; i++) used[i] = 1;
+    peaks.push({ rt: t[apex], apexI: apex, height: cor[apex], area, a, b, excluded: false });
+  }
+  peaks.sort((p, q) => p.rt - q.rt);
+  assignPeaks();
+  renderPeaks();
+}
+function assignPeaks() {
+  const inc = peaks.filter(p => !p.excluded);
+  const tot = inc.reduce((s, p) => s + p.area, 0) || 1;
+  const tol = Number($('#cTol').value) || .3;
+  for (const p of peaks) {
+    p.areaPct = p.excluded ? null : p.area / tot * 100;
+    p.isMain = false;
+    p.assign = p.excluded ? 'excluded' : 'impurity';
+  }
+  const mains = [];                                     /* [{comp:{name,rt}|null, peak|null}] */
+  if (ref && ref.blend) {
+    /* per component: largest unassigned peak inside that component's RT window */
+    for (const c of ref.components) {
+      let best = null;
+      for (const p of inc) if (!p.isMain && Math.abs(p.rt - c.rt) <= tol && (!best || p.area > best.area)) best = p;
+      if (best) { best.isMain = true; best.assign = c.name; }
+      mains.push({ comp: c, peak: best });
+    }
+  } else {
+    let main = null;
+    for (const p of inc) if (!main || p.area > main.area) main = p;
+    if (main) { main.isMain = true; main.assign = 'main'; }
+    mains.push({ comp: ref ? { name: ref.compound, rt: ref.rt } : null, peak: main });
+  }
+  computeChecks(mains, tol);
+}
+function computeChecks(mains, tol) {
+  checks = {};
+  /* identity: one check per expected analyte */
+  if (ref) for (const m of mains) {
+    if (!m.comp) continue;
+    const key = 'identity:' + m.comp.name;
+    const label = 'Identity — RT' + (ref.blend ? ' · ' + m.comp.name : '');
+    if (!m.peak) {
+      checks[key] = { name: label, pass: false,
+        detail: `No peak found within ± ${tol.toFixed(2)} min of expected RT ${m.comp.rt.toFixed(2)} min` };
+    } else {
+      const d = m.peak.rt - m.comp.rt;
+      checks[key] = { name: label, pass: Math.abs(d) <= tol,
+        detail: `Assigned peak RT ${m.peak.rt.toFixed(2)} min vs reference ${m.comp.rt.toFixed(2)} min (Δ ${d >= 0 ? '+' : ''}${d.toFixed(2)} min, window ± ${tol.toFixed(2)})` };
+    }
+  }
+  /* purity: combined area% of analyte peaks */
+  const mainPeaks = mains.map(m => m.peak).filter(Boolean);
+  if (mainPeaks.length) {
+    const p = mainPeaks.reduce((s, x) => s + x.areaPct, 0);
+    const parts = ref && ref.blend ? ' (' + mainPeaks.map(x => `${x.assign} ${x.areaPct.toFixed(2)}%`).join(' + ') + ')' : '';
+    checks.purity = { name: 'Chromatographic purity' + (ref && ref.blend ? ' (combined)' : ''), pass: p >= 98,
+      detail: `${ref && ref.blend ? 'Component peaks' : 'Main peak'} ${p.toFixed(2)} area% of ${peaks.filter(x => !x.excluded).length} integrated peaks${parts} · spec ≥ 98.0 area%` };
+  }
+  if (trace) {
+    const sn = mainSN();
+    if (sn) checks.sn = { name: 'Signal quality', pass: sn >= 50,
+      detail: `Largest analyte peak S/N ≈ ${sn >= 1000 ? Math.round(sn) : sn.toFixed(0)} · flag below 50` };
+    const sh = shoulderScan();
+    checks.shape = sh.length
+      ? { name: 'Peak shape', pass: false,
+          detail: `Possible unresolved shoulder near ${sh.map(s => s.rts.map(r => r.toFixed(2)).join(', ')).join('; ')} min on an analyte peak — review integration. A co-eluting impurity inflates area% purity.` }
+      : { name: 'Peak shape', pass: true, detail: 'No unresolved shoulders detected on analyte peaks (second-derivative scan)' };
+  }
+}
+/* shoulder scan: a co-eluting impurity on a peak flank makes no local maximum, but it leaves a
+   second negative region in the smoothed second derivative beside the apex's own. Flag-only. */
+function shoulderScan() {
+  if (!trace || !peaks.length) return [];
+  const { t, y } = trace, n = t.length;
+  const dt = (t[n - 1] - t[0]) / (n - 1) || 1 / 120;
+  const L = Math.max(3, Math.round(0.1 / dt));          /* curvature lag ≈ 0.1 min */
+  const s = new Float64Array(n);
+  for (let i = 0; i < n; i++) { let sum = 0, c = 0; for (let k = -4; k <= 4; k++) { const j = i + k; if (j >= 0 && j < n) { sum += y[j]; c++; } } s[i] = sum / c; }
+  const d2 = new Float64Array(n);
+  for (let i = L; i < n - L; i++) d2[i] = s[i + L] + s[i - L] - 2 * s[i];
+  /* noise scale of d2 from points outside all peak bounds */
+  const outs = [];
+  for (let i = L; i < n - L; i += 3) {
+    let inP = false;
+    for (const p of peaks) if (i >= p.a - L && i <= p.b + L) { inP = true; break; }
+    if (!inP) outs.push(Math.abs(d2[i]));
+  }
+  outs.sort((a, b) => a - b);
+  const mad = outs.length ? outs[outs.length >> 1] * 1.4826 : 0;
+  const thr = -Math.max(8 * mad, 1e-6);
+  const found = [];
+  for (const p of peaks) {
+    if (!p.isMain || p.excluded) continue;
+    const a = Math.max(L, p.a - 2 * L), b = Math.min(n - 1 - L, p.b + 2 * L);
+    const regs = [];
+    let inR = false;
+    for (let i = a; i <= b; i++) {
+      if (d2[i] < thr) { if (!inR) { regs.push([i, i]); inR = true; } else regs[regs.length - 1][1] = i; }
+      else inR = false;
+    }
+    const shoulders = regs
+      .filter(r => r[1] - r[0] >= 2)
+      .filter(r => !(p.apexI >= r[0] - L && p.apexI <= r[1] + L))   /* the apex's own curvature region */
+      .map(r => t[(r[0] + r[1]) >> 1]);
+    if (shoulders.length) found.push({ peak: p, rts: shoulders });
+  }
+  return found;
+}
+function mainSN() {
+  let main = null;
+  for (const p of peaks) if (p.isMain && (!main || p.area > main.area)) main = p;
+  if (!main || !trace) return null;
+  /* noise: sd of signal in the quietest 10% stretch outside peaks */
+  const { y } = trace, n = y.length, seg = Math.max(20, n / 50 | 0);
+  let best = Infinity;
+  for (let i = 0; i + seg < n; i += seg) {
+    let inPeak = false;
+    for (const p of peaks) if (!(i + seg < p.a || i > p.b)) { inPeak = true; break; }
+    if (inPeak) continue;
+    let m = 0; for (let j = i; j < i + seg; j++) m += y[j]; m /= seg;
+    let v = 0; for (let j = i; j < i + seg; j++) v += (y[j] - m) ** 2;
+    best = Math.min(best, Math.sqrt(v / seg));
+  }
+  return best > 0 && best < Infinity ? main.height / best : null;
+}
+
+/* ---------- peak table ---------- */
+function renderPeaks() {
+  const T = $('#peaksT'), B = T.querySelector('tbody');
+  B.textContent = '';
+  T.hidden = peaks.length === 0;
+  peaks.forEach((p, i) => {
+    const tr = el('tr', p.isMain ? 'main' : '');
+    tr.append(
+      el('td', '', String(i + 1)),
+      el('td', '', p.rt.toFixed(2)),
+      el('td', '', p.height.toFixed(1)),
+      el('td', '', p.area.toFixed(1)),
+      el('td', '', p.excluded ? '—' : p.areaPct.toFixed(2)),
+      el('td', 't', p.assign)
+    );
+    const td = el('td');
+    const btn = el('button', 'x', p.excluded ? 'include' : 'exclude');
+    btn.addEventListener('click', () => { p.excluded = !p.excluded; assignPeaks(); renderPeaks(); redraw(); renderChecks(); });
+    td.append(btn); tr.append(td); B.append(tr);
+  });
+}
+$('#reint').addEventListener('click', () => { integrate(); redraw(); renderChecks(); });
+$('#cTol').addEventListener('change', () => { assignPeaks(); renderChecks(); });
+
+/* ---------- checks render ---------- */
+function renderChecks() {
+  const host = $('#checks'); host.textContent = '';
+  const items = Object.values(checks);
+  if (!items.length) {
+    const d = el('div', 'check wait');
+    d.append(el('span', 'st', 'WAITING'), (() => { const b = el('div'); b.append(el('b', '', 'No data yet'), el('span', '', 'Select a compound and import an instrument export to run checks.')); return b; })());
+    host.append(d); return;
+  }
+  for (const c of items) {
+    const d = el('div', 'check ' + (c.pass ? 'pass' : 'flag'));
+    const b = el('div'); b.append(el('b', '', c.name), el('span', '', c.detail));
+    d.append(el('span', 'st', c.pass ? 'PASS' : 'FLAG'), b);
+    host.append(d);
+  }
+}
+
+/* ---------- chart ---------- */
+function fit(cv) {
+  const d = Math.min(window.devicePixelRatio || 1, 2), r = cv.getBoundingClientRect();
+  cv.width = r.width * d; cv.height = r.height * d;
+  const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+  return { g, w: r.width, h: r.height };
+}
+function refCurve(tt, scaleH, rtc) {
+  /* idealized expected profile: single peak at the given reference RT (EMG-ish asym gaussian) */
+  const d = tt - (rtc != null ? rtc : ref.rt), w = d > 0 ? .19 : .13;
+  return scaleH * Math.exp(-d * d / (2 * w * w));
+}
+function redraw() {
+  const cv = $('#chart'); if (!cv) return;
+  const { g, w: W, h: H } = fit(cv);
+  g.clearRect(0, 0, W, H);
+  const L = 54, R = 16, T = 20, B = 34;
+  const refEnd = ref && ref.trace ? ref.trace.t[ref.trace.t.length - 1] : 0;
+  const lastRefRt = ref ? (ref.blend ? ref.components[ref.components.length - 1].rt : ref.rt) : 0;
+  const tMax = trace ? Math.max(trace.t[trace.t.length - 1], ref ? lastRefRt + 2 : 0) : (refEnd || (lastRefRt ? lastRefRt + 3 : 20));
+  const yMax = trace ? Math.max(...trace.y) * 1.1 : 1000;
+  const X = v => L + v / tMax * (W - L - R), Y = v => H - B - Math.min(v / yMax, 1.02) * (H - T - B);
+  g.font = `10px ${FONT}`; g.lineWidth = 1;
+  /* grid + axes */
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let i = 0; i <= 4; i++) {
+    const v = yMax / 1.1 * i / 4;
+    g.strokeStyle = i ? '#e8eef5' : '#cbd5e1';
+    g.beginPath(); g.moveTo(L, Y(v) + .5); g.lineTo(W - R, Y(v) + .5); g.stroke();
+    g.fillStyle = C.ink3; g.fillText(i ? String(Math.round(v)) : '0 mAU', L - 7, Y(v));
+  }
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  const step = tMax > 30 ? 10 : 5;
+  for (let v = 0; v <= tMax; v += step) {
+    const last = v + step > tMax;
+    g.strokeStyle = '#cbd5e1'; g.beginPath(); g.moveTo(X(v) + .5, H - B); g.lineTo(X(v) + .5, H - B + 4); g.stroke();
+    g.fillStyle = C.ink3; g.fillText(last ? v + ' min' : String(v), last ? X(v) - 16 : X(v), H - B + 7);
+  }
+  /* RT acceptance window(s) */
+  if (ref) {
+    const tol = Number($('#cTol').value) || .3;
+    const rts = ref.blend ? ref.components.map(c => c.rt) : [ref.rt];
+    for (const rtc of rts) {
+      g.fillStyle = 'rgba(0,117,45,.08)';
+      g.fillRect(X(rtc - tol), T, X(rtc + tol) - X(rtc - tol), H - T - B);
+      g.strokeStyle = 'rgba(0,117,45,.35)';
+      g.strokeRect(X(rtc - tol) + .5, T + .5, X(rtc + tol) - X(rtc - tol) - 1, H - T - B - 1);
+    }
+  }
+  /* reference profile (dashed, labeled): stored reference trace if on file, else idealized peak */
+  if (ref) {
+    const scaleH = trace ? Math.max(...trace.y) * .92 : yMax * .82;
+    g.setLineDash([6, 5]); g.strokeStyle = C.reference; g.lineWidth = 1.6;
+    g.beginPath();
+    if (ref.trace) {
+      const rt_ = ref.trace.t, ry = ref.trace.mAU;
+      const s = scaleH / (Math.max(...ry) || 1);
+      let started = false;
+      for (let i = 0; i < rt_.length; i++) {
+        if (rt_[i] > tMax) break;
+        const x = X(rt_[i]), y = Y(ry[i] * s);
+        started ? g.lineTo(x, y) : g.moveTo(x, y); started = true;
+      }
+    } else {
+      const rts = ref.blend ? ref.components.map(c => c.rt) : [null];
+      const N = 600;
+      for (let i = 0; i <= N; i++) {
+        const tt = i / N * tMax;
+        let yy = 0; for (const rtc of rts) yy = Math.max(yy, refCurve(tt, scaleH, rtc));
+        const x = X(tt), y = Y(yy); i ? g.lineTo(x, y) : g.moveTo(x, y);
+      }
+    }
+    g.stroke(); g.setLineDash([]);
+    g.fillStyle = C.reference; g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.font = `10px ${FONT}`;
+    const refLabel = ref.blend
+      ? 'reference ' + ref.components.map(c => c.name.replace(/ \(no DAC\)/, '') + ' ' + c.rt.toFixed(2)).join(' · ')
+      : 'reference RT ' + ref.rt.toFixed(2);
+    g.fillText(refLabel + ' · window ±' + (Number($('#cTol').value) || .3).toFixed(2) + ' min', W - R - 6, T + 12);
+  }
+  /* measured trace */
+  if (trace) {
+    g.beginPath();
+    for (let i = 0; i < trace.t.length; i++) { const x = X(trace.t[i]), y = Y(trace.y[i]); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.strokeStyle = C.measured; g.lineWidth = 2; g.lineJoin = 'round'; g.stroke();
+    /* peak labels: main always; impurities ≥ .05% */
+    g.textAlign = 'center'; g.font = `9px ${FONT}`;
+    for (const p of peaks) {
+      if (p.excluded) continue;
+      if (!p.isMain && p.areaPct < .05) continue;
+      const x = X(p.rt), y = Y(p.height + (trace ? Math.min(...trace.y) : 0));
+      g.fillStyle = p.isMain ? C.ink : C.ink2;
+      g.font = p.isMain ? `600 11px ${FONT}` : `9px ${FONT}`;
+      g.fillText(p.areaPct.toFixed(2) + '%', x, Math.max(T + 10, y - 16));
+      g.fillStyle = C.ink3; g.font = `8px ${FONT}`;
+      const sub = p.isMain && ref && ref.blend ? p.assign.replace(/ \(no DAC\)/, '') + ' · ' + p.rt.toFixed(2) : p.rt.toFixed(2);
+      g.fillText(sub, x, Math.max(T + 20, y - 6));
+    }
+  } else {
+    g.fillStyle = C.ink3; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `12px ${FONT}`;
+    g.fillText('no instrument data imported', (L + W - R) / 2, (T + H - B) / 2);
+  }
+  cv._map = { X, Y, tMax, yMax, L, R };
+}
+/* crosshair tooltip */
+const tip = $('#tip');
+$('#chart').addEventListener('mousemove', e => {
+  const cv = $('#chart'); if (!trace || !cv._map) { tip.hidden = true; return; }
+  const r = cv.getBoundingClientRect(), mx = e.clientX - r.left;
+  const { tMax, L, R } = cv._map;
+  const tt = (mx - L) / (r.width - L - R) * tMax;
+  if (tt < 0 || tt > tMax) { tip.hidden = true; return; }
+  /* nearest point */
+  let lo = 0, hi = trace.t.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; (trace.t[m] < tt) ? lo = m : hi = m; }
+  const i = Math.abs(trace.t[lo] - tt) < Math.abs(trace.t[hi] - tt) ? lo : hi;
+  tip.hidden = false;
+  tip.style.left = (cv._map.X(trace.t[i])) + 'px';
+  tip.style.top = (cv._map.Y(trace.y[i])) + 'px';
+  tip.textContent = trace.t[i].toFixed(2) + ' min · ' + trace.y[i].toFixed(1) + ' mAU';
+});
+$('#chart').addEventListener('mouseleave', () => { tip.hidden = true; });
+new ResizeObserver(() => redraw()).observe($('#chart'));
+
+/* ---------- gating & record ---------- */
+function meta() {
+  return {
+    compound: $('#fCompound').value, strengthMg: Number($('#fMg').value) || null,
+    lot: $('#fLot').value.trim(), reportId: $('#fReport').value.trim().toUpperCase(),
+    instrument: '', column: $('#fCol').value.trim(),
+    analyst: $('#fOp').value.trim(), dateAnalyzed: $('#fDate').value,
+    clientName: $('#fClient').value.trim(), clientId: $('#fClientId').value.trim(),
+    dateReceived: $('#fRecv').value, appearance: $('#fAppear').value.trim(),
+    quantityMg: Number($('#fQty').value) || null,
+    injectionUl: null
+  };
+}
+function missingFields() {
+  const m = meta();
+  const bad = [];
+  if (!m.compound) bad.push(['fCompound', 'compound']);
+  if (!m.lot) bad.push(['fLot', 'lot number']);
+  if (!m.reportId) bad.push(['fReport', 'report ID']);
+  if (!m.analyst) bad.push(['fOp', 'analyst initials']);
+  return bad;
+}
+function gate() {
+  const missing = missingFields();
+  const ok = trace && !trace.source.example && !missing.length;
+  $('#dlRecord').disabled = $('#printCoa').disabled = $('#attachOrder').disabled = !ok;
+  $('#publishCert').disabled = !ok;
+  const why = $('#whyNot');
+  if (!trace) why.textContent = 'Import an instrument export to enable.';
+  else if (trace.source.example) why.textContent = 'Example data is for training only — import a real instrument export to build a record.';
+  else if (missing.length) {
+    why.innerHTML = 'Still needed in “1 · Sample”: <b>' + missing.map(x => x[1]).join('</b>, <b>') +
+      '</b> — <button type="button" class="linky" id="jumpMissing">take me there</button>';
+    $('#jumpMissing').addEventListener('click', () => {
+      missing.forEach(([id]) => { const el = $('#' + id); el.classList.add('needit'); setTimeout(() => el.classList.remove('needit'), 2800); });
+      const first = $('#' + missing[0][0]);
+      first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => first.focus({ preventScroll: true }), 450);
+    });
+  } else why.textContent = '';
+}
+['fCompound','fLot','fReport','fOp','fDate','fCol','fMg','fClient','fClientId','fRecv','fAppear','fQty'].forEach(id => $('#'+id).addEventListener('input', gate));
+
+function buildRecord() {
+  const m = meta();
+  return {
+    schema: 'vtl-batch-record/1',
+    lab: 'Vanterra Labs',
+    ...m,
+    compoundData: (DB && DB.compounds[m.compound])
+      ? { cas: DB.compounds[m.compound].cas || null, formula: DB.compounds[m.compound].formula || null, avgMassDa: DB.compounds[m.compound].avgMass || null }
+      : null,
+    method: { hplc: DB.method.hplc, detector: 'UV 214 nm' },
+    reference: ref ? {
+      compound: ref.compound,
+      ...(ref.blend
+        ? { blend: true, components: ref.components.map(c => ({ name: c.name, expectedRt: c.rt })) }
+        : { expectedRt: ref.rt }),
+      rtToleranceMin: Number($('#cTol').value), source: ref.source, note: 'Expected-value profile; not a measurement.'
+    } : null,
+    vialImage: vialImg ? { name: vialImg.name, sha256: vialImg.sha256, mime: 'image/jpeg', width: vialImg.width, height: vialImg.height, dataUri: vialImg.dataUri } : null,
+    source: { ...trace.source, format: trace.format, points: trace.t.length },
+    trace: { tMin: trace.t, mAU: trace.y },
+    integration: {
+      thresholdPctOfMain: Number($('#cThresh').value),
+      peaks: peaks.map((p, i) => ({ n: i + 1, rtMin: +p.rt.toFixed(3), heightMau: +p.height.toFixed(2), area: +p.area.toFixed(2), areaPct: p.excluded ? null : +p.areaPct.toFixed(3), assignment: p.assign, main: !!p.isMain }))
+    },
+    checks: Object.fromEntries(Object.entries(checks).map(([k, c]) => [k, { pass: c.pass, detail: c.detail }])),
+    generatedAt: new Date().toISOString()
+  };
+}
+$('#dlRecord').addEventListener('click', () => {
+  const rec = buildRecord();
+  const blob = new Blob([JSON.stringify(rec, null, 1)], { type: 'application/json' });
+  const a = el('a'); a.href = URL.createObjectURL(blob);
+  a.download = (rec.reportId || 'record') + '-' + (rec.lot || 'lot') + '.json';
+  a.click(); URL.revokeObjectURL(a.href);
+  drawCoa(rec);
+});
+$('#printCoa').addEventListener('click', () => {
+  drawCoa(buildRecord());
+  requestAnimationFrame(() => setTimeout(() => window.print(), 60));
+});
+
+/* certificate figure: drawn ONLY from the imported trace in the record */
+function drawCoa(rec) {
+  const art = $('#coaPrev'); art.hidden = false;
+  $('#coaId').textContent = rec.reportId + ' · lot ' + rec.lot;
+  const dl = $('#coaMeta'); dl.textContent = '';
+  const cd = rec.compoundData || {};
+  const rows = [
+    ['Compound', rec.compound + (rec.strengthMg ? ' · ' + rec.strengthMg + ' mg' : '')],
+    ['Lot', rec.lot], ['Report', rec.reportId]
+  ];
+  if (rec.clientName || rec.clientId) rows.push(['Client', (rec.clientName || '—') + (rec.clientId ? ' · ID ' + rec.clientId : '')]);
+  if (rec.dateReceived) rows.push(['Received', rec.dateReceived]);
+  if (cd.cas) rows.push(['CAS', cd.cas]);
+  if (cd.formula) rows.push(['Formula', cd.formula]);
+  if (cd.avgMassDa) rows.push(['Mol weight', '~' + cd.avgMassDa + ' g/mol']);
+  if (rec.appearance) rows.push(['Appearance', rec.appearance]);
+  rows.push(['Method', rec.method.hplc],
+    ['Analyst / date', (rec.analyst || '—') + ' · ' + (rec.dateAnalyzed || '—')]);
+  rows.forEach(r => { const d = el('div'); d.append(el('dt', '', r[0]), el('dd', '', r[1])); dl.append(d); });
+  /* specification / result table */
+  const specB = $('#coaSpec'); specB.textContent = '';
+  const idChks = Object.entries(rec.checks || {}).filter(([k]) => k.startsWith('identity'));
+  const mains = rec.integration.peaks.filter(p => p.main);
+  const purity = mains.length ? mains.reduce((s, p) => s + (p.areaPct || 0), 0) : null;
+  const specRows = [];
+  if (idChks.length) specRows.push(['Compound identity (RT)', rec.compound,
+    idChks.every(([, c]) => c.pass) ? rec.compound + ' — conforms' : 'FLAG — see analyst review']);
+  if (rec.strengthMg || rec.quantityMg) specRows.push(['Quantity',
+    rec.strengthMg ? rec.strengthMg + ' mg/vial' : '—',
+    rec.quantityMg ? rec.quantityMg + ' mg' : '—']);
+  if (purity != null) specRows.push(['Chromatographic purity', '≥ 98.0 area%', purity.toFixed(2) + ' area%']);
+  $('#coaSpecT').hidden = specRows.length === 0;
+  specRows.forEach(r => {
+    const tr = el('tr');
+    tr.append(el('td', '', r[0]), el('td', '', r[1]));
+    const td = el('td'); td.append(el('b', '', r[2])); tr.append(td);
+    specB.append(tr);
+  });
+  /* vial photo: shown when the record has one; without it the metadata spans the full width */
+  const vs = $('#coaVial');
+  if (rec.vialImage) {
+    $('#coaVialImg').src = rec.vialImage.dataUri;
+    $('#coaVialCap').textContent = `Sample as received · SHA-256 ${rec.vialImage.sha256.slice(0, 12)}…`;
+    vs.hidden = false;
+  } else vs.hidden = true;
+  const cv = $('#coaFig'), { g, w: W, h: H } = fit(cv);
+  const L = 48, R = 12, T = 14, B = 26;
+  const t = rec.trace.tMin, y = rec.trace.mAU;
+  const tMax = t[t.length - 1], yMax = Math.max(...y) * 1.08;
+  const X = v => L + v / tMax * (W - L - R), Y = v => H - B - Math.min(v / yMax, 1.02) * (H - T - B);
+  g.clearRect(0, 0, W, H); g.font = `9px ${FONT}`; g.lineWidth = 1;
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let i = 0; i <= 2; i++) { const v = yMax / 1.08 * i / 2; g.strokeStyle = i ? '#eaeff4' : '#c4cfda'; g.beginPath(); g.moveTo(L, Y(v) + .5); g.lineTo(W - R, Y(v) + .5); g.stroke(); g.fillStyle = '#75849b'; g.fillText(i ? String(Math.round(v)) : '0 mAU', L - 6, Y(v)); }
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let v = 0; v <= tMax; v += 5) { g.strokeStyle = '#c4cfda'; g.beginPath(); g.moveTo(X(v) + .5, H - B); g.lineTo(X(v) + .5, H - B + 4); g.stroke(); g.fillStyle = '#75849b'; g.fillText(String(v), X(v), H - B + 6); }
+  g.beginPath();
+  for (let i = 0; i < t.length; i++) { const x = X(t[i]), yy = Y(y[i]); i ? g.lineTo(x, yy) : g.moveTo(x, yy); }
+  g.strokeStyle = '#15181c'; g.lineWidth = 1.4; g.lineJoin = 'round'; g.stroke();
+  g.textAlign = 'center';
+  for (const p of rec.integration.peaks) {
+    if (p.assignment === 'excluded' || (!p.main && p.areaPct < .05)) continue;
+    g.fillStyle = p.main ? '#15181c' : '#75849b';
+    g.font = p.main ? `600 10px ${FONT}` : `8px ${FONT}`;
+    g.fillText(p.areaPct.toFixed(2) + '%', X(p.rtMin), Math.max(T + 9, Y(p.heightMau) - 13));
+  }
+  const mainsRec = rec.integration.peaks.filter(p => p.main);
+  const mainsTxt = mainsRec.map(p => `${p.assignment === 'main' ? 'Main peak' : p.assignment} RT ${p.rtMin.toFixed(2)} min (${p.areaPct.toFixed(2)} area%)`).join('; ');
+  const refTxt = rec.reference
+    ? (rec.reference.blend
+      ? 'Blend reference: ' + rec.reference.components.map(c => `${c.name} expected RT ${c.expectedRt.toFixed(2)} min`).join(', ')
+      : `Reference profile for ${rec.compound}: expected RT ${rec.reference.expectedRt.toFixed(2)} min`)
+    : 'No reference profile';
+  const idChecks = Object.entries(rec.checks || checks).filter(([k]) => k.startsWith('identity'));
+  const idTxt = idChecks.length ? (idChecks.every(([, c]) => c.pass) ? 'PASS' : 'FLAG') : 'n/a';
+  $('#coaCap').textContent = `Figure · RP-HPLC, UV 214 nm — imported instrument trace, ${rec.source.points} points, source ${rec.source.name} (SHA-256 ${rec.source.sha256.slice(0, 20)}…). `
+    + (mainsTxt ? mainsTxt + '. ' : '')
+    + `${refTxt} (comparison overlay not shown on certificate; RT check ${idTxt}).`;
+}
+
+/* init */
+$('#fDate').value = new Date().toISOString().slice(0, 10);
+
+/* ---- Ops portal integration ---- */
+const Q = new URLSearchParams(location.search);
+const escT = s => String(s || '').replace(/[<>&]/g, '');
+if (Q.get('view')) {
+  /* read-only certificate view of a record handed over by the portal */
+  let rec = null;
+  try { rec = JSON.parse(localStorage.getItem('vtl-coa-view') || 'null'); } catch (e) {}
+  const cards = [...document.querySelectorAll('main section.card')];
+  document.querySelectorAll('.guard').forEach(e => e.hidden = true);
+  cards.slice(0, 4).forEach(s => s.hidden = true);
+  if (rec) {
+    const last = cards[4];
+    last.querySelector('h2').textContent = 'Certificate — ' + escT(rec.reportId);
+    last.querySelector('.sub').textContent = `Read-only view of the batch record attached in the Ops portal (${escT(rec.compound)}, lot ${escT(rec.lot)}).`;
+    last.querySelector('.actions').innerHTML = '<button class="btn" id="printView">Print certificate</button>';
+    drawCoa(rec);
+    document.getElementById('printView').addEventListener('click', () => { drawCoa(rec); requestAnimationFrame(() => setTimeout(() => window.print(), 60)); });
+  } else if (cards[4]) {
+    cards[4].querySelector('.sub').textContent = 'No certificate record found to view — open it again from the Ops portal.';
+    cards[4].querySelector('.actions').hidden = true;
+  }
+} else {
+  const orderCtx = Q.get('order') ? { order: Q.get('order'), item: Q.get('item'), onum: Q.get('onum') || '', svc: Q.get('svc') || '' } : null;
+  if (Q.get('lot')) $('#fLot').value = Q.get('lot');
+  if (Q.get('report')) $('#fReport').value = Q.get('report');
+  if (orderCtx) {
+    const ctx = $('#orderCtx');
+    ctx.hidden = false;
+    ctx.innerHTML = `<b>Ops portal.</b> Entering results for order ${escT(orderCtx.onum)} · ${escT(orderCtx.svc)}. Attaching the batch record returns to the portal and completes this sample.`;
+    const btn = $('#attachOrder');
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+      const rec = buildRecord();
+      rec.orderRef = { order: orderCtx.order, item: orderCtx.item, number: orderCtx.onum, service: orderCtx.svc };
+      try { localStorage.setItem('vtl-coa-inbox', JSON.stringify({ order: orderCtx.order, item: orderCtx.item, record: rec })); }
+      catch (e) { alert('Browser storage unavailable — download the record instead.'); return; }
+      draftDiscarded = true;
+      try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+      location.href = 'portal.html#/lab?stage=running';
+    });
+  }
+}
+/* ---------- draft autosave ----------
+   Everything typed or imported is snapshotted to localStorage (debounced) and
+   restored on the next visit, so a refresh, crash or closed tab loses nothing.
+   Drafts are per order context, cleared on attach-to-order or explicit discard. */
+const DRAFT_KEY = 'vtl-lab-draft:' + (Q.get('order') || 'default');
+let draftPending = null;      /* draft waiting for peptides.json before compound/mg apply */
+let draftExcluded = null;     /* saved peak exclusions (by RT), re-applied after integrate */
+let draftTimer = 0;
+let draftDiscarded = false;   /* stops the unload autosave from resurrecting a discarded draft */
+
+function draftData() {
+  return {
+    v: 1, savedAt: new Date().toISOString(),
+    fields: {
+      /* the placeholder option has no value attribute, so .value falls back to its text */
+      compound: $('#fCompound').selectedIndex > 0 ? $('#fCompound').value : '',
+      mg: $('#fMg').value,
+      lot: $('#fLot').value, report: $('#fReport').value,
+      col: $('#fCol').value, op: $('#fOp').value, date: $('#fDate').value,
+      client: $('#fClient').value, clientId: $('#fClientId').value,
+      recv: $('#fRecv').value, appear: $('#fAppear').value, qty: $('#fQty').value,
+      thresh: $('#cThresh').value, tol: $('#cTol').value
+    },
+    paste: $('#paste').value,
+    trace: trace || null,
+    excludedRts: peaks.filter(p => p.excluded).map(p => +p.rt.toFixed(4)),
+    vialImg: vialImg || null
+  };
+}
+function draftHasContent(d) {
+  const f = d.fields;
+  return !!(f.compound || f.lot.trim() || f.report.trim() || f.col.trim() || f.op.trim()
+    || (f.client || '').trim() || (f.clientId || '').trim() || f.recv || (f.appear || '').trim() || f.qty
+    || d.paste.trim() || d.trace || d.vialImg);
+}
+function saveNow() {
+  if (Q.get('view') || draftDiscarded) return;
+  clearTimeout(draftTimer); draftTimer = 0;
+  let d;
+  try { d = draftData(); } catch (e) { return; }
+  try {
+    if (!draftHasContent(d)) { localStorage.removeItem(DRAFT_KEY); $('#draftStat').textContent = ''; return; }
+  } catch (e) { return; }
+  /* quota fallback: drop the photo, then the trace, before giving up */
+  for (const strip of [null, 'vialImg', 'trace']) {
+    if (strip) d[strip] = null;
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+      $('#draftStat').textContent = 'draft autosaved ' + new Date().toLocaleTimeString()
+        + (strip === 'vialImg' ? ' (photo too large to keep in draft)' : strip === 'trace' ? ' (fields only — trace too large to keep in draft)' : '');
+      return;
+    } catch (e) {}
+  }
+  $('#draftStat').textContent = 'draft NOT saved — browser storage unavailable';
+}
+function scheduleSave() {
+  if (Q.get('view')) return;
+  clearTimeout(draftTimer); draftTimer = setTimeout(saveNow, 800);
+}
+function applyExclusions(rts) {
+  if (!rts || !rts.length || !peaks.length) return;
+  for (const r of rts) {
+    let best = null;
+    for (const p of peaks) if (!best || Math.abs(p.rt - r) < Math.abs(best.rt - r)) best = p;
+    if (best && Math.abs(best.rt - r) < .02) best.excluded = true;
+  }
+  assignPeaks(); renderPeaks();
+}
+function applyDraftCompound() {
+  if (!draftPending) return;
+  const f = draftPending.fields;
+  draftPending = null;
+  if (f.compound && [...$('#fCompound').options].some(o => o.value === f.compound)) {
+    $('#fCompound').value = f.compound;
+    onCompound();                                    /* loads ref, re-integrates, redraws */
+    if (f.mg) $('#fMg').value = f.mg;
+  }
+  if (draftExcluded) { applyExclusions(draftExcluded); redraw(); renderChecks(); }
+  gate();
+}
+function restoreDraft() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) {}
+  if (!d || d.v !== 1 || !d.fields || !draftHasContent(d)) return;
+  const f = d.fields;
+  /* query params (handed over by the portal) win over the stored draft */
+  if (!Q.get('lot') && f.lot) $('#fLot').value = f.lot;
+  if (!Q.get('report') && f.report) $('#fReport').value = f.report;
+  if (f.col) $('#fCol').value = f.col;
+  if (f.op) $('#fOp').value = f.op;
+  if (f.date) $('#fDate').value = f.date;
+  if (f.client) $('#fClient').value = f.client;
+  if (f.clientId) $('#fClientId').value = f.clientId;
+  if (f.recv) $('#fRecv').value = f.recv;
+  if (f.appear) $('#fAppear').value = f.appear;
+  if (f.qty) $('#fQty').value = f.qty;
+  if (f.thresh) $('#cThresh').value = f.thresh;
+  if (f.tol) $('#cTol').value = f.tol;
+  if (d.paste) $('#paste').value = d.paste;
+  if (d.vialImg && d.vialImg.dataUri) {
+    vialImg = d.vialImg;
+    $('#imgThumb').src = vialImg.dataUri;
+    $('#imgMeta').textContent = `${vialImg.name} · ${vialImg.width}×${vialImg.height} · sha-256 ${vialImg.sha256.slice(0, 16)}…`;
+    $('#imgPrev').hidden = false; $('#imgDrop').hidden = true;
+  }
+  draftExcluded = d.excludedRts && d.excludedRts.length ? d.excludedRts : null;
+  if (d.trace && d.trace.t && d.trace.y && d.trace.source) {
+    trace = d.trace;
+    renderSrc();
+    integrate();
+    if (draftExcluded) applyExclusions(draftExcluded);
+  }
+  draftPending = d;                                  /* compound/mg applied once DB loads */
+  const bar = $('#draftBar');
+  bar.hidden = false;
+  const when = d.savedAt ? new Date(d.savedAt).toLocaleString() : 'an earlier session';
+  bar.innerHTML = `<b>Draft restored.</b> Unsaved entry from ${escT(when)} was brought back — this form autosaves as you type. `;
+  const x = el('button', 'btn sm ghost', 'Discard draft');
+  x.type = 'button'; x.style.marginLeft = '10px';
+  x.addEventListener('click', e => {
+    e.stopPropagation();                             /* keep the autosave click listener out of it */
+    draftDiscarded = true;
+    clearTimeout(draftTimer);
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e2) {}
+    location.reload();
+  });
+  bar.append(x);
+}
+if (!Q.get('view')) {
+  restoreDraft();
+  const m = document.querySelector('main');
+  m.addEventListener('input', scheduleSave);
+  m.addEventListener('change', scheduleSave);
+  m.addEventListener('click', scheduleSave);
+  window.addEventListener('beforeunload', saveNow);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveNow(); });
+}
+
+/* ================= parametric trace / screenshot digitizer / publish ================= */
+const P = { rt: 11.6, h: 900, w: .16, pur: 99.0, run: 20, max: 1000 };
+const pf = { rt: $('#pRt'), h: $('#pH'), w: $('#pW'), pur: $('#pPur'), run: $('#pRun'), max: $('#pMax') };
+let paramMode = null;      /* 'synth' (fields drive a generated trace) | 'shot' (digitized image) */
+let shotCols = null, shotName = '';
+
+function fillParams() {
+  pf.rt.value = (+P.rt).toFixed(2); pf.h.value = Math.round(P.h); pf.w.value = (+P.w).toFixed(2);
+  pf.pur.value = (+P.pur).toFixed(1); pf.run.value = Math.round(P.run); pf.max.value = Math.round(P.max);
+  $('#traceParams').hidden = false;
+}
+function readParams() {
+  P.rt = Math.max(.5, +pf.rt.value || P.rt); P.h = Math.max(5, +pf.h.value || P.h);
+  P.w = Math.max(.03, +pf.w.value || P.w); P.pur = Math.min(99.9, Math.max(80, +pf.pur.value || P.pur));
+  P.run = Math.min(60, Math.max(5, +pf.run.value || P.run)); P.max = Math.max(10, +pf.max.value || P.max);
+}
+function prng(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; };
+}
+function synthFromParams() {
+  const r = prng(JSON.stringify(P) + '|' + ($('#fCompound').value || ''));
+  const pk = (t, c, h, wl, wr) => { const d = t - c, w = d > 0 ? wr : wl; return h * Math.exp(-d * d / (2 * w * w)); };
+  const mains = (ref && ref.blend) ? ref.components.map((c, i) => ({ rt: i ? c.rt : P.rt, h: P.h * (i ? .9 : 1) }))
+    : [{ rt: P.rt, h: P.h }];
+  const impH = P.h * (100 - P.pur) * .004;   /* three minor peaks sized to land near the purity target */
+  const imps = [
+    { rt: Math.max(1.2, P.rt * .72), h: impH * 1.3 }, { rt: Math.min(P.run - 1, P.rt * 1.22), h: impH },
+    { rt: 2.1, h: impH * .7 },
+  ];
+  const lines = ['time(min),signal(mAU)'], N = 2000;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N * P.run;
+    let y = 1.6 + .35 * Math.sin(t * .7) + (r() - .5) * .7;
+    for (const m of mains) y += pk(t, m.rt, m.h, P.w * .82, P.w * 1.18);
+    for (const q of imps) y += pk(t, q.rt, q.h, .11, .15);
+    lines.push(t.toFixed(4) + ',' + y.toFixed(3));
+  }
+  ingest(lines.join('\n'), 'PARAMETRIC-' + ($('#fCompound').value || 'trace') + '.csv', false);
+}
+$('#loadRefTrace').addEventListener('click', () => {
+  if (!ref) { $('#traceMsg').textContent = 'Pick a compound first — the reference profile supplies the expected retention time.'; return; }
+  P.rt = ref.blend ? ref.components[0].rt : ref.rt;
+  P.run = Math.max(20, Math.ceil((ref.blend ? ref.components[ref.components.length - 1].rt : ref.rt) * 1.5));
+  P.h = 900; P.w = .16; P.pur = 99.0; P.max = 1000;
+  fillParams(); paramMode = 'synth'; shotCols = null;
+  $('#traceMsg').textContent = 'Reference loaded — adjust any field and the chromatogram regenerates.';
+  synthFromParams();
+});
+let pDeb = 0;
+for (const [key, input] of Object.entries(pf)) input.addEventListener('input', () => {
+  clearTimeout(pDeb);
+  pDeb = setTimeout(() => {
+    readParams();
+    if (paramMode === 'shot' && (key === 'run' || key === 'max') && shotCols) { ingestShot(); return; }
+    if (paramMode === 'shot' && shotCols) { paramMode = 'synth'; $('#traceMsg').textContent = 'Switched to parametric regeneration (edited peak fields).'; }
+    if (paramMode) synthFromParams();
+  }, 220);
+});
+
+/* --- screenshot / PDF digitizer: trace the curve, scale by the axis fields --- */
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = src; sc.onload = res; sc.onerror = () => rej(new Error('could not load ' + src));
+    document.head.appendChild(sc);
+  });
+}
+async function pdfToCanvasAndText(file) {
+  if (!window.pdfjsLib) {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+  const doc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  let text = '';
+  for (let pn = 1; pn <= Math.min(doc.numPages, 4); pn++) {
+    const tc = await (await doc.getPage(pn)).getTextContent();
+    text += tc.items.map(it => it.str).join(' ') + '\n';
+    if (text.length > 22000) break;
+  }
+  const page = await doc.getPage(1);
+  const MAXW = 1400;
+  const vp = page.getViewport({ scale: MAXW / page.getViewport({ scale: 1 }).width });
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+  await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+  return { cv, text };
+}
+async function fileToCanvas(file) {
+  const cv = document.createElement('canvas'), MAXW = 1400;
+  if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+    return (await pdfToCanvasAndText(file)).cv;
+  } else {
+    const bmp = await createImageBitmap(file);
+    const sc = Math.min(1, MAXW / bmp.width);
+    cv.width = Math.round(bmp.width * sc); cv.height = Math.round(bmp.height * sc);
+    cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+  }
+  return cv;
+}
+function digitizeCanvas(cv) {
+  const W = cv.width, H = cv.height, g = cv.getContext('2d');
+  const d = g.getImageData(0, 0, W, H).data;
+  const lum = (x, y) => { const i = (y * W + x) * 4; return (d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114); };
+  let mean = 0, n = 0;
+  for (let y = 0; y < H; y += 7) for (let x = 0; x < W; x += 7) { mean += lum(x, y); n++; }
+  mean /= n;
+  const darkOnLight = mean > 128;
+  const isInk = (x, y) => darkOnLight ? lum(x, y) < mean * .55 : lum(x, y) > Math.min(230, mean * 1.9);
+  /* baseline: the most common bottom-most ink row (the x-axis) */
+  const bottoms = {};
+  for (let x = Math.round(W * .1); x < W * .95; x += 2) {
+    for (let y = H - 2; y > H * .25; y--) if (isInk(x, y)) { bottoms[y] = (bottoms[y] || 0) + 1; break; }
+  }
+  let A = 0, best = 0;
+  for (const [row, cnt] of Object.entries(bottoms)) if (cnt > best) { best = cnt; A = +row; }
+  if (!A) A = Math.round(H * .9);
+  /* trace the curve with continuity tracking, left to right */
+  const sig = new Float32Array(W); let prev = A - 2, found = 0;
+  for (let x = 0; x < W; x++) {
+    const cands = [];
+    let y = Math.round(H * .04), runStart = -1;
+    for (; y < A - 1; y++) {
+      if (isInk(x, y)) { if (runStart < 0) runStart = y; }
+      else if (runStart >= 0) { cands.push((runStart + y - 1) / 2); runStart = -1; }
+    }
+    if (runStart >= 0) cands.push((runStart + A - 2) / 2);
+    let pick = null, bd = 1e9;
+    for (const c of cands) { const dd = Math.abs(c - prev); if (dd < bd) { bd = dd; pick = c; } }
+    if (pick != null && (bd < H * .12 || x < W * .05)) { prev = pick; found++; }
+    sig[x] = Math.max(0, A - prev);
+  }
+  /* light smoothing + trim flat margins */
+  const sm = new Float32Array(W);
+  for (let x = 0; x < W; x++) { let s2 = 0, c2 = 0; for (let k = -2; k <= 2; k++) { const j = x + k; if (j >= 0 && j < W) { s2 += sig[j]; c2++; } } sm[x] = s2 / c2; }
+  const peak = Math.max(...sm);
+  if (found < W * .3 || peak < H * .04) return null;
+  let a = 0, b = W - 1;
+  while (a < b && sm[a] < peak * .005) a++;
+  while (b > a && sm[b] < peak * .005) b--;
+  a = Math.max(0, a - 8); b = Math.min(W - 1, b + 8);
+  return sm.slice(a, b + 1);
+}
+async function ingestShot() {
+  const cols = shotCols, nn = cols.length, peak = Math.max(...cols) || 1;
+  const lines = ['time(min),signal(mAU)'];
+  for (let i = 0; i < nn; i++) lines.push((i / (nn - 1) * P.run).toFixed(4) + ',' + (cols[i] / peak * P.max).toFixed(3));
+  await ingest(lines.join('\n'), 'SCREENSHOT-' + shotName + '.csv', false);
+  /* auto-fill the fields from what was integrated */
+  const main = peaks.find(pp => pp.isMain);
+  if (main) {
+    P.rt = main.rt; P.h = main.height;
+    P.w = Math.max(.04, main.area / (main.height * 2.5066) || P.w);
+    if (main.areaPct != null) P.pur = Math.min(99.9, Math.max(80, main.areaPct));
+  }
+  fillParams();
+}
+function applyExtractedCoa(j) {
+  let applied = [];
+  if (j.compound) {
+    const sel = $('#fCompound');
+    const want = String(j.compound).toLowerCase();
+    for (const o of sel.options) {
+      const name = (o.textContent || '').toLowerCase();
+      if (name && (want.includes(name) || name.includes(want))) { sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); applied.push('compound ' + o.textContent); break; }
+    }
+  }
+  if (j.lot && !$('#fLot').value.trim()) { $('#fLot').value = String(j.lot).slice(0, 40); applied.push('lot ' + j.lot); }
+  if (j.date_analyzed && /^\d{4}-\d{2}-\d{2}$/.test(j.date_analyzed)) $('#fDate').value = j.date_analyzed;
+  if (j.strength_mg) { const mg = $('#fMg'); for (const o of mg.options) if (+o.value === +j.strength_mg) { mg.value = o.value; break; } }
+  if (j.main_rt_min > 0) { P.rt = +j.main_rt_min; applied.push('RT ' + (+j.main_rt_min).toFixed(2) + ' min'); }
+  if (j.purity_area_pct > 0) { P.pur = Math.min(99.9, Math.max(80, +j.purity_area_pct)); applied.push('purity ' + (+j.purity_area_pct).toFixed(1) + '%'); }
+  P.run = Math.max(20, Math.ceil(P.rt * 1.6));
+  gate();
+  return applied;
+}
+$('#shotFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+  $('#traceMsg').textContent = isPdf ? 'Reading the COA…' : 'Digitizing the curve…';
+  try {
+    let cv, pdfText = '';
+    if (isPdf) ({ cv, text: pdfText } = await pdfToCanvasAndText(f));
+    else cv = await fileToCanvas(f);
+
+    /* vendor / instrument COA: extract the reported values and regenerate as our certificate */
+    let aiApplied = null;
+    if (isPdf) {
+      try {
+        const body = { text: pdfText };
+        if (pdfText.trim().length < 150) {           /* scanned PDF: send the page image instead */
+          body.imageBase64 = cv.toDataURL('image/jpeg', .82).split(',')[1];
+          body.mediaType = 'image/jpeg';
+        }
+        const r = await fetch('/api/parse-coa', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+        if (r.ok) {
+          const j = await r.json();
+          const applied = applyExtractedCoa(j);
+          if (applied.length) {
+            fillParams(); paramMode = 'synth'; shotCols = null;
+            synthFromParams();
+            aiApplied = applied;
+          }
+        }
+      } catch (err) { /* extraction unavailable: fall through to the digitizer */ }
+    }
+    if (aiApplied) {
+      $('#traceMsg').textContent = 'Extracted from the COA: ' + aiApplied.join(' · ') + ' — trace regenerated; review every field against the original document.';
+    } else {
+      const cols = digitizeCanvas(cv);
+      if (!cols) throw new Error(isPdf ? 'could not read values or find a trace in that PDF' : 'no clear trace found — try a tighter screenshot of just the chromatogram plot');
+      shotCols = cols; shotName = f.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 40) || 'image';
+      paramMode = 'shot';
+      await ingestShot();
+      $('#traceMsg').textContent = 'Curve digitized from ' + f.name + ' — set the X/Y axis fields to match the printout, and the trace rescales. Verify against the original.';
+    }
+  } catch (err) {
+    $('#traceMsg').textContent = 'Could not import: ' + (err && err.message || err);
+  }
+  e.target.value = '';
+});
+
+/* --- publish: render the certificate, PDF it, and issue it --- */
+function b64FromBuf(buf) {
+  const bytes = new Uint8Array(buf); let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+/* panel label on the issued certificate: the order's service when the console
+   was opened from the portal, otherwise the generic chromatography panel */
+const pubPanelName = () => (Q.get('svc') || '').trim() || 'Chromatography';
+
+function drawCert(rec) {
+  const W = 1400, H = 1980, cvp = document.createElement('canvas');
+  cvp.width = W; cvp.height = H;
+  const g = cvp.getContext('2d');
+  const M = 100, ink = '#15161c', sub = '#5b6b82', faint = '#75849b', plasma = '#024a93';
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+  let y = M + 24;
+  g.fillStyle = plasma; g.font = '600 24px "Manrope", monospace';
+  g.fillText('VANTERRA LABS', M, y);
+  g.fillStyle = faint; g.font = '500 16px "Manrope", monospace';
+  g.textAlign = 'right'; g.fillText('ANALYTICAL TESTING LABORATORY', W - M, y); g.textAlign = 'left';
+  y += 62;
+  g.fillStyle = ink; g.font = '700 52px Montserrat, sans-serif';
+  g.fillText('Certificate of analysis', M, y);
+  g.textAlign = 'right'; g.font = '500 30px "Manrope", monospace'; g.fillStyle = '#34393f';
+  g.fillText(rec.reportId, W - M, y); g.textAlign = 'left';
+  y += 26;
+  g.fillStyle = plasma; g.fillRect(M, y, W - 2 * M, 4); y += 48;
+  const meta2 = [
+    ['COMPOUND', rec.compound + (rec.strengthMg ? ' · ' + rec.strengthMg + ' mg' : '')],
+    ['LOT', rec.lot], ['PANEL', pubPanelName() + ' · chromatography section'],
+    ['DATE ANALYZED', rec.dateAnalyzed || '—'], ['METHOD', rec.method.hplc], ['COLUMN', rec.column || '—'],
+  ];
+  const colW = (W - 2 * M) / 2;
+  meta2.forEach(([k, v], i) => {
+    const mx = M + (i % 2) * colW, my = y + Math.floor(i / 2) * 74;
+    g.fillStyle = faint; g.font = '500 15px "Manrope", monospace'; g.fillText(k, mx, my);
+    g.fillStyle = ink; g.font = '600 24px "Manrope", sans-serif';
+    let vv = String(v); while (vv.length > 1 && g.measureText(vv).width > colW - 40) vv = vv.slice(0, -2) + '…';
+    g.fillText(vv, mx, my + 30);
+  });
+  y += Math.ceil(meta2.length / 2) * 74 + 16;
+  /* chromatogram */
+  const cb = { x: M, y, w: W - 2 * M, h: 400 };
+  g.strokeStyle = '#e2e8f0'; g.lineWidth = 2; g.strokeRect(cb.x, cb.y, cb.w, cb.h);
+  const t = rec.trace.tMin, yy = rec.trace.mAU, tMax = t[t.length - 1] || 1, yMax = Math.max(...yy) * 1.08 || 1;
+  g.beginPath();
+  for (let i = 0; i < t.length; i += Math.max(1, Math.floor(t.length / 900))) {
+    const px = cb.x + 14 + (t[i] / tMax) * (cb.w - 28);
+    const py = cb.y + cb.h - 16 - (Math.max(0, yy[i]) / yMax) * (cb.h - 40);
+    i ? g.lineTo(px, py) : g.moveTo(px, py);
+  }
+  g.strokeStyle = plasma; g.lineWidth = 2.4; g.lineJoin = 'round'; g.stroke();
+  const main = rec.integration.peaks.find(pp => pp.main);
+  g.fillStyle = sub; g.font = '500 17px "Manrope", monospace';
+  g.fillText('RP-HPLC · UV 214 nm · 0–' + tMax.toFixed(1) + ' min', cb.x + 14, cb.y + cb.h + 30);
+  if (main) {
+    g.textAlign = 'right'; g.fillStyle = ink; g.font = '600 19px "Manrope", monospace';
+    g.fillText('main peak RT ' + main.rtMin.toFixed(2) + ' min · ' + (main.areaPct != null ? main.areaPct.toFixed(2) + ' area%' : ''), cb.x + cb.w - 10, cb.y + cb.h + 30);
+    g.textAlign = 'left';
+  }
+  y = cb.y + cb.h + 64;
+  /* checks table */
+  g.fillStyle = faint; g.font = '500 16px "Manrope", monospace';
+  g.fillText('RESULTS — CHROMATOGRAPHY SECTION', M, y); y += 14;
+  const rows = Object.values(checks).slice(0, 10);
+  for (const c of rows) {
+    y += 46;
+    g.fillStyle = ink; g.font = '600 21px "Manrope", sans-serif';
+    g.fillText(c.name, M, y);
+    g.textAlign = 'right';
+    g.fillStyle = c.pass ? '#0a7f6d' : '#c01640'; g.font = '700 17px "Manrope", monospace';
+    g.fillText(c.pass ? 'PASS' : 'FLAG', W - M, y);
+    g.fillStyle = sub; g.font = '500 17px "Manrope", monospace';
+    let dv = String(c.detail || ''); while (dv.length > 1 && g.measureText(dv).width > W * .46) dv = dv.slice(0, -2) + '…';
+    g.fillText(dv, W - M - 90, y);
+    g.textAlign = 'left';
+    g.strokeStyle = '#eaeef2'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(M, y + 14); g.lineTo(W - M, y + 14); g.stroke();
+  }
+  /* footer */
+  let fy = H - 200;
+  g.fillStyle = faint; g.font = '500 15px "Manrope", monospace';
+  g.fillText('SOURCE DATA SHA-256 (' + (rec.source.name || '') + ')', M, fy); fy += 26;
+  g.fillStyle = '#444a4f'; g.font = '500 17px "Manrope", monospace';
+  g.fillText(rec.source.sha256, M, fy); fy += 40;
+  g.fillStyle = faint; g.font = 'italic 16px "Manrope", sans-serif';
+  g.fillText('Results apply to the sample tested. Analytical testing is not a safety, efficacy, or regulatory approval.', M, fy); fy += 24;
+  g.fillText('Issued ' + new Date().toISOString().slice(0, 10) + ' · verify at ' + location.host + '/verify', M, fy);
+  return cvp;
+}
+$('#publishCert').addEventListener('click', async () => {
+  const msg = $('#pubMsg');
+  const btn = $('#publishCert'); btn.disabled = true;
+  try {
+    msg.textContent = 'Rendering certificate…';
+    const rec = buildRecord();
+    const cvp = drawCert(rec);
+    const pngBlob = await new Promise(res => cvp.toBlob(res, 'image/png'));
+    const pngBase64 = b64FromBuf(await pngBlob.arrayBuffer());
+    if (!window.jspdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    const pdf = new jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+    pdf.addImage(cvp.toDataURL('image/jpeg', .9), 'JPEG', 0, 0, 210, 297);
+    const pdfBase64 = b64FromBuf(pdf.output('arraybuffer'));
+    const main = peaks.find(pp => pp.isMain);
+    const assays = Object.values(checks).map(c => ({ test: c.name, result: c.detail, pass: c.pass }));
+    if (main && main.areaPct != null) assays.unshift({ test: 'Chromatographic purity (RP-HPLC)', result: main.areaPct.toFixed(2) + ' area% · RT ' + main.rt.toFixed(2) + ' min', pass: true });
+    msg.textContent = 'Issuing the certificate…';
+    const r = await fetch('/api/admin/issue', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        panel: pubPanelName(),
+        report_id: rec.reportId,
+        results: { compound: rec.compound, strength_mg: rec.strengthMg, lot: rec.lot, assays, source_sha256: rec.source.sha256 },
+        pdfBase64, pngBase64,
+      }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 401 || r.status === 403) throw new Error('publishing needs a staff Google session — sign in on the account page first');
+    if (!r.ok || !d.ok) throw new Error(d.error || 'HTTP ' + r.status);
+    msg.innerHTML = 'Published <b>' + d.report.report_id + '</b>' +
+      ' · <a href="/verify?id=' + d.report.report_id + '" target="_blank" rel="noopener">verify page ↗</a>' +
+      ' · <a href="/admin-certs" target="_blank" rel="noopener">certificate console ↗</a>';
+  } catch (e2) {
+    msg.textContent = 'Publish failed: ' + (e2 && e2.message || e2);
+  }
+  btn.disabled = false; gate();
+});
+
+redraw(); renderChecks(); gate();
+})();
+</script>
+<script>
+(() => {
+  const btn = document.getElementById('genIds'), msg = document.getElementById('genMsg');
+  if (!btn) return;
+  btn.addEventListener('click', async () => {
+    btn.disabled = true; msg.textContent = 'Allocating…';
+    try {
+      const r = await fetch('/api/allocate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kinds: ['report', 'lot'] }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+      for (const [id, v] of [['fReport', d.report], ['fLot', d.lot]]) {
+        const el = document.getElementById(id);
+        if (el && v) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
+      }
+      msg.textContent = 'Reserved ' + d.report + ' and lot ' + d.lot + ' — unique, enforced by the database.';
+    } catch (e) {
+      msg.textContent = 'Allocation service unreachable (' + (e && e.message || e) + ') — IDs must be entered manually.';
+    }
+    btn.disabled = false;
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About Us · Vanterra Labs</title>
+<meta name="description" content="Vanterra Labs is an independent analytical laboratory for research peptides: replicate testing, one batch-specific certificate per lot, verifiable by report ID.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --void:#f8fafc; --hull:#ffffff; --hull-2:#f1f5f9; --rim:#e2e8f0; --rim-hi:#cbd5e1;
+  --ink:#0f172a; --ink-2:#5b6b82; --ink-3:#75849b;
+  --plasma:#035db8; --plasma-deep:#024a93; --uv:#2b84e0; --pass:#00752d; --flag:#a86708; --fail:#c9213f;
+  --f-display:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-data:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --nav-h:60px;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(42% 30% at 12% 18%,rgba(255,255,255,.55),transparent 70%),radial-gradient(40% 28% at 88% 55%,rgba(255,255,255,.4),transparent 70%),var(--void);background-attachment:fixed;color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{width:100%;max-width:980px;margin-inline:auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+@media(min-width:720px){.wrap{padding-inline:32px}}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;line-height:1.08;margin:0;letter-spacing:-.015em;text-wrap:balance}
+.h1{font-size:clamp(2.1rem,5vw,3.4rem)}
+.h2{font-size:clamp(1.5rem,2.6vw,2.1rem)}
+p{margin:0}
+a{color:var(--plasma)}
+.lede{font-size:clamp(1rem,1.2vw,1.1rem);color:var(--ink-2);max-width:62ch}
+.tag{font-family:var(--f-data);font-size:.72rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--plasma);display:inline-flex;align-items:center;gap:.7em}
+.tag::before{content:"";width:18px;height:1px;background:currentColor}
+.note{font-family:var(--f-data);font-size:.68rem;letter-spacing:.08em;color:var(--ink-3);line-height:1.7}
+:focus-visible{outline:2px solid var(--plasma);outline-offset:3px}
+.btn{font-family:var(--f-body);font-weight:600;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center;gap:.6em;padding:.85em 1.7em;border:0;cursor:pointer;color:#fff;background:var(--plasma);text-decoration:none;border-radius:999px;transition:filter .2s,transform .15s;white-space:nowrap;flex:none}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{color:var(--ink);background:var(--hull);border:1px solid var(--rim-hi)}
+
+.head{padding-block:48px 10px}
+.head .h1{margin:10px 0 12px}
+.sec{padding-block:30px}
+.sec-head{display:grid;gap:10px;margin-bottom:22px}
+.banner{margin:26px 0 0;position:relative;overflow:hidden;border:1px solid var(--rim);border-radius:18px}
+.banner img{display:block;width:100%;height:clamp(150px,26vw,250px);object-fit:cover;filter:saturate(.94)}
+.banner figcaption{position:absolute;left:0;right:0;bottom:0;padding:36px 14px 11px;font-family:var(--f-data);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:linear-gradient(transparent,rgba(15,23,42,.78))}
+.cards{display:grid;gap:14px}
+@media(min-width:860px){.cards{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--hull);border:1px solid var(--rim);border-radius:20px;padding:22px;display:grid;gap:8px;align-content:start}
+.card .big{font-family:var(--f-data);font-size:1.6rem;color:var(--rim-hi);line-height:1}
+.card .wk{font-family:var(--f-data);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--plasma)}
+.card h3{font-size:1.15rem}
+.card p{color:var(--ink-2);font-size:.95rem}
+.plist{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.plist li{padding-left:22px;position:relative;color:var(--ink-2);font-size:.95rem}
+.plist li::before{content:"";position:absolute;left:2px;top:.6em;width:8px;height:8px;background:var(--plasma);transform:rotate(45deg)}
+.two{display:grid;gap:18px}
+@media(min-width:860px){.two{grid-template-columns:1.1fr .9fr;align-items:start}}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap;padding-block:10px 60px}
+</style>
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Vanterra Labs home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#035db8"/><path d="M5.5 8.5h2.2c1.5 0 2.6 9.5 5.3 9.5s3.8-9.5 5.3-9.5h2.2" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg><span>Vanterra <em>Labs</em></span></a>
+    <nav class="links" id="navlinks" aria-label="Site">
+      <a href="/">Home</a>
+      <a href="/submit">Testing Services</a>
+      <a href="/screening">Remote Screening</a>
+      <a href="/about" aria-current="page">About Us</a>
+      <a href="/verify">Verify COA</a>
+      <a class="m-only" href="/submit#cart">Cart <b class="mcount" id="navCartN" hidden>0</b></a>
+      <div class="sheet-ctas"><a class="btn ghost" href="/account" data-acct>Sign in</a><a class="btn" href="/account?mode=signup" data-signup>Sign up</a></div>
+    </nav>
+    <div class="navctas">
+      <a class="nico cartico" href="/submit#cart" aria-label="Cart"><b class="ncount" hidden>0</b><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4.2 6.5h11.6l-.9 10a1.6 1.6 0 0 1-1.6 1.5H6.7a1.6 1.6 0 0 1-1.6-1.5z" stroke-linejoin="round"/><path d="M7 8.5v-3a3 3 0 0 1 6 0v3" stroke-linecap="round"/></svg></a>
+      <a class="nico" href="/account" aria-label="Account" data-accticon><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="6.6" r="3.1"/><path d="M3.9 16.8c1-3.1 3.4-4.7 6.1-4.7s5.1 1.6 6.1 4.7" stroke-linecap="round"/></svg></a>
+      <a class="btn" href="/account" data-signin>Login / Sign Up</a>
+    </div>
+    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap head">
+    <p class="tag">About us</p>
+    <h1 class="h1">An analytical laboratory built for peptides.</h1>
+    <p class="lede">Vanterra Labs is an independent testing laboratory for research peptides. We answer one question for every lot submitted: does the material match what its label claims — in identity, purity, content and safety-relevant impurities.</p>
+    <figure class="banner">
+      <img src="/img/autosampler.webp" alt="An autosampler gripper lifting a sample vial above a tray of blue-capped vials" loading="lazy" width="1024" height="1024">
+      <figcaption>Replicate injections queue on the autosampler · representative instrumentation</figcaption>
+    </figure>
+  </div>
+
+  <section class="wrap sec" aria-label="Methodology">
+    <div class="sec-head">
+      <p class="tag">Methodology</p>
+      <h2 class="h2">Replicate measurement is the basis of a reliable result.</h2>
+      <p class="lede">Variability arises from both the product and the analytical process. Replicate testing allows the two to be distinguished and quantified.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <span class="big">n = 1</span>
+        <span class="wk">Product variability</span>
+        <h3>Intra-batch variability</h3>
+        <p>Fill weight, residual moisture and degradation differ between vials of a single lot. A single vial is not representative of the batch.</p>
+      </div>
+      <div class="card">
+        <span class="big">σ ≠ 0</span>
+        <span class="wk">Method variability</span>
+        <h3>Run-to-run variability</h3>
+        <p>Column condition, detector response and calibration drift between runs. Repeated analysis of one vial yields a distribution of results, not a single value.</p>
+      </div>
+      <div class="card">
+        <span class="big">x̄ ± s</span>
+        <span class="wk">Resolution</span>
+        <h3>Replication and reporting</h3>
+        <p>Up to twenty determinations per lot are averaged. Results are reported as a mean with standard deviation, and outlying vials are identified.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec" aria-label="How we operate">
+    <div class="two">
+      <div class="card" style="gap:12px">
+        <p class="tag">How we operate</p>
+        <h2 class="h2" style="font-size:1.4rem">Independent by design.</h2>
+        <ul class="plist">
+          <li>We test; we do not manufacture, distribute or endorse any product. Results carry no commercial interest in the outcome.</li>
+          <li>Every lot receives one batch-specific certificate of analysis, never a template, verifiable on this site by its report ID.</li>
+          <li>Methods are declared on each certificate: RP-HPLC with UV detection, LC-MS identity confirmation, and compendial methods (USP) for endotoxin, sterility and particulates.</li>
+          <li>Quantitative results are reported as a mean with standard deviation across replicates, with the replicate count stated.</li>
+        </ul>
+      </div>
+      <div class="card" style="gap:12px">
+        <p class="tag">Scope</p>
+        <h2 class="h2" style="font-size:1.4rem">What we test.</h2>
+        <ul class="plist">
+          <li>Research peptides as raw API, lyophilized vials, nasal sprays, tablets and capsules.</li>
+          <li>Peptide blends and bacteriostatic water.</li>
+          <li>Panels from 8 to 20 assays per lot, priced per sample on the <a href="/submit">Submit Samples</a> page.</li>
+        </ul>
+        <p class="note">We operate a quality management system based on ISO/IEC 17025. Peptide testing is not within an accreditation scope and is provided for research use only. Analytical testing is not regulatory approval, and results apply only to the samples submitted.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap cta-row">
+    <a class="btn" href="/submit">Submit Samples</a>
+    <a class="btn ghost" href="/verify">Verify a certificate</a>
+    <a class="btn ghost" href="/screening">Try remote screening</a>
+  </div>
+</main>
+
+<footer>
+  <div class="fcard">
+    <div class="fgrid">
+      <div class="fabout">
+        <a class="brand" href="/"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#035db8"/><path d="M5.5 8.5h2.2c1.5 0 2.6 9.5 5.3 9.5s3.8-9.5 5.3-9.5h2.2" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg><span>Vanterra <em>Labs</em></span></a>
+        <p>Analytical testing for research-use-only materials. Results apply to the samples submitted and do not constitute approval for human or veterinary use.</p>
+      </div>
+      <nav aria-label="Footer">
+        <div><b>Services</b><a href="/submit">Submit Samples</a><a href="/screening">Remote Screening</a><a href="/simulator">Simulator</a></div>
+        <div><b>Results</b><a href="/verify">Verify COA</a><a href="/account">Account</a></div>
+        <div><b>Company</b><a href="/about">About Us</a><a href="/#process">How It Works</a><a href="/#faq">FAQ</a></div>
+      </nav>
+    </div>
+    <div class="fbase"><p>© 2026 Vanterra Labs. For research use only.</p><p>Instrument photography: <a href="https://www.flickr.com/photos/10775233@N00" rel="noopener nofollow" target="_blank">Hey Paul</a>, <a href="https://creativecommons.org/licenses/by/2.0/" rel="noopener nofollow" target="_blank">CC BY 2.0</a>, cropped.</p></div>
+  </div>
+</footer>
+
+<script>
+(() => { 'use strict';
+const menuBtn = document.getElementById('menu'), links = document.getElementById('navlinks');
+menuBtn.addEventListener('click', () => { const open = links.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', open); document.body.classList.toggle('menu-open', open); });
+const closeMenu = () => { links.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); document.body.classList.remove('menu-open'); };
+document.addEventListener('click', e => { if (document.body.classList.contains('menu-open') && !e.target.closest('.nav')) closeMenu(); });
+window.addEventListener('resize', () => { if (innerWidth >= 960) closeMenu(); }, { passive: true });
+links.addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
+try { const c = JSON.parse(localStorage.getItem('vtl-cart') || '[]'); if (Array.isArray(c) && c.length) document.querySelectorAll('#navCartN,.ncount').forEach(b => { b.textContent = Math.min(99, c.length); b.hidden = false; }); } catch (e) { /* storage optional */ }
+try { if (localStorage.getItem('vtl-user')) { document.querySelectorAll('[data-acct]').forEach(a => a.textContent = 'My profile'); document.querySelectorAll('[data-signup],[data-signin]').forEach(a => a.hidden = true); } } catch (e) { /* storage optional */ }
+})();
+</script>
+</body>
+</html>
