@@ -31,8 +31,6 @@ h1,h2,h3,.h1,.h2{font-weight:600;letter-spacing:-.02em;line-height:1.18}
 /* the account icon stands in for the login button once signed in */
 .navctas [data-accticon]{display:none}
 .navctas:has([data-signin][hidden]) [data-accticon]{display:grid}
-.ncount{position:absolute;top:0;right:-2px;min-width:16px;height:16px;border-radius:999px;background:var(--plasma);color:#fff;font:600 10px/16px var(--f-body);text-align:center;padding:0 4px}
-.mcount{display:inline-block;min-width:17px;border-radius:999px;background:var(--plasma);color:#fff;font:600 10px/17px var(--f-body);text-align:center;padding:0 5px;margin-left:.5em}
 .menu{flex:none;width:42px;height:42px;background:none;border:0;border-radius:8px;cursor:pointer;padding:0;position:relative}
 .menu span{position:absolute;left:12px;right:12px;height:2px;border-radius:2px;background:var(--ink);transition:transform .25s,opacity .2s,top .25s}
 .menu span:nth-child(1){top:14px}
@@ -43,7 +41,7 @@ h1,h2,h3,.h1,.h2{font-weight:600;letter-spacing:-.02em;line-height:1.18}
 .menu[aria-expanded="true"] span:nth-child(3){top:20px;transform:rotate(-45deg)}
 .sheet-ctas{display:none}
 @media(min-width:960px){
-  .menu,.links .m-only{display:none}
+  .menu{display:none}
   .links{display:flex;align-items:center;gap:26px;position:absolute;left:50%;transform:translateX(-50%)}
   .links a{font-size:.88rem;padding:6px 0;white-space:nowrap}
   .links a:hover,.links a[aria-current]{color:var(--plasma)}
@@ -55,7 +53,6 @@ h1,h2,h3,.h1,.h2{font-weight:600;letter-spacing:-.02em;line-height:1.18}
   body.menu-open .nav .brand,body.menu-open .navctas,body.menu-open .menu{position:relative;z-index:46}
   .links.open{display:flex;flex-direction:column;position:fixed;inset:0;height:100dvh;z-index:45;background:#fff;padding:calc(var(--nav-h) + 12px) 20px 24px;overflow:auto}
   .links.open>a{display:flex;align-items:center;justify-content:space-between;padding:18px 2px;border-bottom:1px solid var(--rim);font-size:1.05rem;color:var(--ink)}
-  .links.open>a .mcount{margin-right:auto}
   .links.open .sheet-ctas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto;padding-top:20px}
   .links.open .sheet-ctas .btn{color:#fff}
   .links.open .sheet-ctas .btn.ghost{color:var(--ink)}

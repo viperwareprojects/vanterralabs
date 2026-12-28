@@ -7,7 +7,7 @@ Landing page for Vanterra Labs — an analytical peptide testing lab offering ti
 Static HTML pages with no build step, plus Vercel functions in `api/`. The public pages share [`site.css`](site.css) (header, buttons, cards, footer); fonts come from Google Fonts.
 
 - [`index.html`](index.html) — hero with an example report, testing services, process, panel picker (8X–20X), tools, FAQ
-- [`submit.html`](submit.html) — product catalog, test selection, cart and quote request
+- [`submit.html`](submit.html) — quote request form and sample requirements
 - [`simulator.html`](simulator.html) — pick a compound, insert a hidden defect, and see which assays catch it
 - [`screening.html`](screening.html) — remote screening of an existing COA
 - [`verify.html`](verify.html) — look up a certificate by report ID (demo ID: `VTL-DEMO-20X`) and check a PDF against its SHA-256
@@ -31,7 +31,7 @@ then visit http://localhost:8000.
 
 Sign-in is **Google or email + password** (with Google, first sign-in doubles as sign-up). There are two levels:
 
-- **client** — the default for every account. `/account` shows their profile, cart stats and (eventually) their requests and certificates.
+- **client** — the default for every account. `/account` shows their profile and (eventually) their requests and certificates.
 - **admin** — lab staff. **Google sign-in only**, with the email listed in `ADMIN_EMAILS`, which unlocks `/admin` and the admin APIs.
 
 How Google works: the page posts the Google Identity Services ID token to `POST /api/auth/google`, which verifies it against Google (`tokeninfo`), checks it was minted for our client ID, and sets a 30-day HMAC-signed `HttpOnly` session cookie. The role is recomputed from `ADMIN_EMAILS` on every request (never stored in the cookie), so list changes take effect immediately. `GET /api/auth/me` reports the session; `POST /api/auth/signout` clears it; `GET /api/admin/overview` is the admin-gated API behind the console.
