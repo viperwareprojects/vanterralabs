@@ -125,6 +125,7 @@ table.peaks .x:hover{color:var(--fail);border-color:var(--fail)}
 #coaPrev dl div{display:flex;gap:8px;font-size:.8rem}
 #coaPrev dt{color:var(--ink-3);flex:none}
 #coaPrev dd{margin:0;font-family:var(--f-data);font-size:.76rem;color:var(--ink)}
+#coaPrev .qr{margin:18px 0 0 auto;width:max-content;display:grid;justify-items:center;gap:2px;font:600 .68rem var(--f-body);break-inside:avoid}
 #coaPrev .figcap{font-size:.74rem;color:var(--ink-2);margin-top:8px;line-height:1.6}
 #coaPrev table.spec{width:100%;border-collapse:collapse;margin-top:16px;font-size:.78rem}
 #coaPrev table.spec th{font-family:var(--f-data);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:500;text-align:left;padding:6px 10px;border-bottom:1.5px solid var(--ink)}
@@ -329,6 +330,7 @@ table.peaks .x:hover{color:var(--fail);border-color:var(--fail)}
         </table>
         <canvas id="coaFig"></canvas>
         <p class="figcap" id="coaCap"></p>
+        <figure class="qr"><img src="/img/qr.svg" alt="QR code for vanterralabs.com" width="92" height="92"><figcaption>vanterralabs.com</figcaption></figure>
       </article>
     </div>
   </section>
@@ -1459,6 +1461,8 @@ const pubPanelName = () => (Q.get('svc') || '').trim() || 'Chromatography';
 
 const certLogo = new Image();
 certLogo.src = '/img/logo.svg';
+const certQr = new Image(); // opens https://vanterralabs.com
+certQr.src = '/img/qr.svg';
 
 function drawCert(rec) {
   const W = 1400, H = 1980, cvp = document.createElement('canvas');
@@ -1531,6 +1535,10 @@ function drawCert(rec) {
   }
   /* footer */
   let fy = H - 200;
+  const qs = 170, qx = W - M - qs;
+  g.imageSmoothingEnabled = false; g.drawImage(certQr, qx, fy - 34, qs, qs); g.imageSmoothingEnabled = true;
+  g.fillStyle = ink; g.font = '600 16px "Manrope", sans-serif'; g.textAlign = 'center';
+  g.fillText('vanterralabs.com', qx + qs / 2, fy + qs - 16); g.textAlign = 'left';
   g.fillStyle = faint; g.font = '500 15px "Manrope", monospace';
   g.fillText('SOURCE DATA SHA-256 (' + (rec.source.name || '') + ')', M, fy); fy += 26;
   g.fillStyle = '#444a4f'; g.font = '500 17px "Manrope", monospace';
@@ -1546,7 +1554,7 @@ $('#publishCert').addEventListener('click', async () => {
   try {
     msg.textContent = 'Rendering certificate…';
     const rec = buildRecord();
-    await certLogo.decode(); // never issue a certificate without the logo
+    await Promise.all([certLogo.decode(), certQr.decode()]); // never issue a certificate without the logo and QR code
     const cvp = drawCert(rec);
     const pngBlob = await new Promise(res => cvp.toBlob(res, 'image/png'));
     const pngBase64 = b64FromBuf(await pngBlob.arrayBuffer());

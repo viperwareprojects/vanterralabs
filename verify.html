@@ -95,6 +95,8 @@ input:focus-visible{outline:2px solid var(--plasma);outline-offset:0;border-colo
   .coa-rows .res{grid-column:2/-1;grid-row:3}
   .coa-rows .ok{grid-column:3;grid-row:1}
 }
+.qr{margin:0;display:grid;justify-items:center;gap:2px;font:600 .68rem var(--f-body);color:var(--ink)}
+.qr img{display:block}
 .p-foot{display:flex;flex-wrap:wrap;gap:18px 28px;justify-content:space-between;align-items:flex-end;border-top:1px solid var(--rim);padding-top:16px}
 .p-sig{display:grid;gap:4px;justify-items:start}
 .p-ink{color:var(--ink-2)}
@@ -114,8 +116,12 @@ input:focus-visible{outline:2px solid var(--plasma);outline-offset:0;border-colo
   body.print-coa{background:#fff}
   body.print-coa #verify{padding:0;background:#fff}
   body.print-coa .split{display:block}
+  body.print-coa .coa-rows{display:block;overflow:visible;background:none}
+  body.print-coa .coa-rows>*{break-inside:avoid;border-bottom:1px solid var(--rim)}
+  body.print-coa .p-foot,body.print-coa .qr{break-inside:avoid}
   body.print-coa .coa{padding:0;border:0;background:none;box-shadow:none}
-  body.print-coa .paper{box-shadow:none;border:0;border-radius:0;padding:0}
+  body.print-coa .paper{display:block;box-shadow:none;border:0;border-radius:0;padding:0}
+  body.print-coa .paper>*+*{margin-top:16px}
 }
 </style>
 <style>
@@ -213,6 +219,7 @@ input:focus-visible{outline:2px solid var(--plasma);outline-offset:0;border-colo
                 <span class="p-sigdate" id="coaIssued">Issued 2026-11-04</span>
               </div>
               <div class="fp"><canvas id="fpCanvas" width="56" height="56" aria-hidden="true"></canvas><div><span class="flabel" style="margin:0">Report fingerprint · SHA-256</span><code id="fpHex">computing</code></div></div>
+              <figure class="qr"><img src="/img/qr.svg" alt="QR code for vanterralabs.com" width="92" height="92"><figcaption>vanterralabs.com</figcaption></figure>
             </div>
             <p class="p-fine">Illustrative example certificate with generated data. Results apply to the samples submitted. Analytical testing is not regulatory approval and does not establish that any material is safe or effective for human or veterinary use.</p>
           </div>
