@@ -19,8 +19,7 @@ h1,h2,h3,.h1,.h2{font-weight:600;letter-spacing:-.02em;line-height:1.18}
 .nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid transparent}
 .nav .wrap{position:relative;max-width:1088px;display:flex;align-items:center;gap:16px;height:var(--nav-h)}
 .brand{display:inline-flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font:600 1.06rem/1 var(--f-display);letter-spacing:-.02em;white-space:nowrap}
-.brand em{font-style:normal;color:var(--plasma)}
-.brand svg{flex:none}
+.logo{display:block;flex:none;height:auto}
 .links{display:none}
 .links a{color:#475569;text-decoration:none;font-weight:500}
 .navctas{display:flex;gap:8px;align-items:center;margin-left:auto}
@@ -45,6 +44,10 @@ h1,h2,h3,.h1,.h2{font-weight:600;letter-spacing:-.02em;line-height:1.18}
   .links{display:flex;align-items:center;gap:26px;position:absolute;left:50%;transform:translateX(-50%)}
   .links a{font-size:.88rem;padding:6px 0;white-space:nowrap}
   .links a:hover,.links a[aria-current]{color:var(--plasma)}
+}
+@media(min-width:960px) and (max-width:1079px){
+  .links{gap:16px}
+  .links a{font-size:.84rem}
 }
 @media(max-width:959px){
   .navctas .btn{display:none}
