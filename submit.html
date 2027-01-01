@@ -8,16 +8,16 @@
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <meta name="description" content="Tell Vanterra Labs what you need tested. We reply by email with scope, vial count, pricing and shipping instructions.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Mona+Sans:wdth,wght@118,500..600&display=swap">
 <style>
 :root{
   color-scheme:light;
   --void:#f8fafc; --hull:#ffffff; --hull-2:#f1f5f9; --rim:#e2e8f0; --rim-hi:#cbd5e1;
-  --ink:#0f172a; --ink-2:#5b6b82; --ink-3:#75849b;
-  --plasma:#035db8; --plasma-deep:#024a93; --uv:#2b84e0; --pass:#00752d; --flag:#a86708; --fail:#c9213f;
-  --f-display:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --f-body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --f-data:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --ink:#0f172a; --ink-2:#475569; --ink-3:#64748b;
+  --plasma:#0f172a; --plasma-deep:#2b374d; --uv:#64748b; --pass:#00752d; --flag:#a86708; --fail:#c9213f;
+  --f-display:'Mona Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-body:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-data:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
   --nav-h:60px;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -44,9 +44,9 @@ a{color:var(--plasma)}
 .intro{display:grid;gap:16px;align-content:start}
 .steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:18px;counter-reset:s}
 .steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:2px 14px;color:var(--ink-2);font-size:.95rem}
-.steps li::before{content:counter(s);grid-row:span 2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#eff6ff;border:1px solid #cfe1f5;color:var(--plasma);font-weight:700;font-size:.82rem}
+.steps li::before{content:counter(s);grid-row:span 2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#eef1f6;border:1px solid #d3dbe6;color:var(--plasma);font-weight:700;font-size:.82rem}
 .steps b{color:var(--ink);font-weight:600}
-.panel{background:var(--hull);border:1px solid var(--rim);border-radius:16px;padding:clamp(20px,3.4vw,32px);box-shadow:0 24px 60px -34px rgba(15,60,110,.35)}
+.panel{background:var(--hull);border:1px solid var(--rim);border-radius:16px;padding:clamp(20px,3.4vw,32px);box-shadow:0 24px 60px -34px rgba(15,23,42,.35)}
 form{display:grid;gap:18px}
 .row2{display:grid;gap:18px}
 @media(min-width:560px){.row2{grid-template-columns:1fr 1fr}}
@@ -141,7 +141,7 @@ input:focus,textarea:focus{outline:2px solid var(--plasma);outline-offset:0;bord
   <div class="fcard">
     <div class="fgrid">
       <div class="fabout">
-        <a class="brand" href="/"><img class="logo" src="/img/logo.svg" alt="Vanterra Labs" width="172" height="14"></a>
+        <a class="brand" href="/"><img class="logo" src="/img/logo-white.svg" alt="Vanterra Labs" width="172" height="14"></a>
         <p>Analytical testing for research-use-only materials. Results apply to the samples submitted and do not constitute approval for human or veterinary use.</p>
       </div>
       <nav aria-label="Footer">

@@ -46,15 +46,15 @@
   css.textContent = `
   /* desktop rail — visual twin of the portal's .sidebar */
   .staffnav{position:fixed;left:0;top:0;bottom:0;width:248px;z-index:40;display:flex;flex-direction:column;gap:18px;padding:18px 14px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;background:var(--hull,#15191d);border-right:1px solid var(--rim,#24292f);overflow-y:auto}
-  .staffnav .snbrand{display:inline-flex;align-items:center;gap:.3em;color:var(--ink,#0f172a);text-decoration:none;font-family:var(--f-display,'Montserrat',sans-serif);font-weight:700;letter-spacing:-.01em;font-size:1rem;white-space:nowrap;padding:0 8px}
+  .staffnav .snbrand{display:inline-flex;align-items:center;gap:.3em;color:var(--ink,#0f172a);text-decoration:none;font-family:var(--f-display,'Mona Sans',sans-serif);font-weight:700;letter-spacing:-.01em;font-size:1rem;white-space:nowrap;padding:0 8px}
   .staffnav .snbrand .snsub{font-family:var(--f-data,monospace);font-size:.62rem;font-weight:500;letter-spacing:.14em;color:var(--ink-3,#6c757e);text-transform:uppercase}
   .staffnav .sngroups{display:flex;flex-direction:column;gap:18px}
   .staffnav .sntitle{font-family:var(--f-data,monospace);font-size:.62rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3,#6c757e);padding:0 10px;margin:0 0 4px}
   .staffnav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
-  .staffnav a.snitem{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;color:var(--ink-2,#9ba4ae);text-decoration:none;font:500 .92rem var(--f-body,'Manrope',sans-serif)}
+  .staffnav a.snitem{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;color:var(--ink-2,#9ba4ae);text-decoration:none;font:500 .92rem var(--f-body,'Hanken Grotesk',sans-serif)}
   .staffnav a.snitem svg{width:17px;height:17px;flex:none}
   .staffnav a.snitem:hover{background:var(--hull-2,#1d2227);color:var(--ink,#0f172a)}
-  .staffnav a.snitem[aria-current=page]{background:color-mix(in srgb,var(--plasma,#035db8) 10%,transparent);color:var(--uv,#2b84e0)}
+  .staffnav a.snitem[aria-current=page]{background:color-mix(in srgb,var(--plasma,#0f172a) 10%,transparent);color:var(--uv,#64748b)}
   .staffnav .snfoot{margin-top:auto;padding:0}
   body{padding-left:248px}
   @media(max-width:959px){
