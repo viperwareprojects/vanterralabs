@@ -120,10 +120,7 @@ input:focus,textarea:focus{outline:2px solid var(--plasma);outline-offset:0;bord
           <label>Name<input id="q-name" autocomplete="name" maxlength="200" required></label>
           <label>Email<input id="q-email" type="email" autocomplete="email" maxlength="200" required></label>
         </div>
-        <div class="row2">
-          <label><span>Company <small>optional</small></span><input id="q-company" autocomplete="organization" maxlength="200"></label>
-          <label>Number of lots<input id="q-lots" type="number" inputmode="numeric" min="1" max="999" value="1"></label>
-        </div>
+        <label><span>Company <small>optional</small></span><input id="q-company" autocomplete="organization" maxlength="200"></label>
         <label>What are you sending?<textarea id="q-about" maxlength="5000" required placeholder="Compound, amount per vial, lot numbers, and anything you want checked"></textarea></label>
         <p class="msg" id="qMsg" role="alert"></p>
         <button class="btn" id="qBtn" type="submit">Request a quote</button>
@@ -183,11 +180,10 @@ form.addEventListener('submit', async e => {
   const v = id => $(id).value.trim();
   const bad = !v('q-name') ? ['q-name', 'Enter your name.']
     : !/^\S+@\S+\.\S+$/.test(v('q-email')) ? ['q-email', 'Enter a valid email address.']
-    : !(+v('q-lots') >= 1) ? ['q-lots', 'Enter the number of lots.']
     : !v('q-about') ? ['q-about', 'Tell us what you are sending.'] : null;
   if (bad) { $(bad[0]).setAttribute('aria-invalid', 'true'); $(bad[0]).focus(); msg.textContent = bad[1]; return; }
   btn.disabled = true; btn.textContent = 'Sending…';
-  const summary = (v('q-company') ? 'Company: ' + v('q-company') + '\n' : '') + 'Lots: ' + v('q-lots') + '\n\n' + v('q-about');
+  const summary = (v('q-company') ? 'Company: ' + v('q-company') + '\n\n' : '') + v('q-about');
   let ok = false;
   try {
     const r = await fetch('/api/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: v('q-name'), email: v('q-email'), summary }) });
