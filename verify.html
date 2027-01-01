@@ -8,16 +8,16 @@
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <meta name="description" content="Verify a Vanterra Labs certificate of analysis. Enter the report ID printed on a certificate to retrieve the results it was issued with.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Mona+Sans:wdth,wght@118,500..600&display=swap">
 <style>
 :root{
   color-scheme:light;
   --void:#f8fafc; --hull:#ffffff; --hull-2:#f1f5f9; --rim:#e2e8f0; --rim-hi:#cbd5e1;
-  --ink:#0f172a; --ink-2:#5b6b82; --ink-3:#75849b;
-  --plasma:#035db8; --plasma-deep:#024a93; --uv:#2b84e0; --phos:#07ba53; --pass:#00752d; --flag:#a86708; --fail:#c9213f;
-  --f-display:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --f-body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --f-data:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --ink:#0f172a; --ink-2:#475569; --ink-3:#64748b;
+  --plasma:#0f172a; --plasma-deep:#2b374d; --uv:#64748b; --phos:#07ba53; --pass:#00752d; --flag:#a86708; --fail:#c9213f;
+  --f-display:'Mona Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-body:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-data:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
   --nav-h:60px;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -80,7 +80,7 @@ input:focus-visible{outline:2px solid var(--plasma);outline-offset:0;border-colo
 .p-fig figcaption{font-family:var(--f-data);font-size:.66rem;letter-spacing:.06em;color:var(--ink-3);line-height:1.5}
 .coa-rows{display:grid;gap:1px;background:var(--rim);border:1px solid var(--rim);border-radius:8px;overflow:hidden}
 .coa-rows>div{display:grid;grid-template-columns:2.1em minmax(0,1.15fr) minmax(0,.72fr) minmax(0,1.05fr) auto;gap:4px 12px;padding:8px 12px;background:#fff;font-size:.84rem;align-items:center}
-.coa-rows .hd{background:#f4f8fb;font-family:var(--f-data);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);padding-block:7px}
+.coa-rows .hd{background:#f4f6f9;font-family:var(--f-data);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);padding-block:7px}
 .coa-rows .n{font-family:var(--f-data);color:var(--ink-3);font-size:.7rem}
 .coa-rows .tn{display:block;font-weight:500;line-height:1.3}
 .coa-rows .m{display:block;font-family:var(--f-data);font-size:.62rem;color:var(--ink-3);margin-top:1px}
@@ -265,7 +265,7 @@ input:focus-visible{outline:2px solid var(--plasma);outline-offset:0;border-colo
   <div class="fcard">
     <div class="fgrid">
       <div class="fabout">
-        <a class="brand" href="/"><img class="logo" src="/img/logo.svg" alt="Vanterra Labs" width="172" height="14"></a>
+        <a class="brand" href="/"><img class="logo" src="/img/logo-white.svg" alt="Vanterra Labs" width="172" height="14"></a>
         <p>Analytical testing for research-use-only materials. Results apply to the samples submitted and do not constitute approval for human or veterinary use.</p>
       </div>
       <nav aria-label="Footer">
@@ -354,9 +354,9 @@ const coaFig = (() => {
     const sig = t => { let y = pkf(t, rt, 1, .14, .2); for (const q of imp) y += pkf(t, q[0], q[1], .11, .15); return y; };
     g.clearRect(0, 0, W, H); g.font = `10px ${FONT}`; g.lineWidth = 1;
     g.textAlign = 'right'; g.textBaseline = 'middle';
-    [0, .5, 1].forEach(v => { g.strokeStyle = v ? '#eaeff4' : '#c4cfda'; g.beginPath(); g.moveTo(L, Y(v) + .5); g.lineTo(W - R, Y(v) + .5); g.stroke(); g.fillStyle = '#75849b'; g.fillText(v ? String(v * 1000 | 0) : '0 mAU', L - 7, Y(v)); });
+    [0, .5, 1].forEach(v => { g.strokeStyle = v ? '#eaeff4' : '#c4cfda'; g.beginPath(); g.moveTo(L, Y(v) + .5); g.lineTo(W - R, Y(v) + .5); g.stroke(); g.fillStyle = '#64748b'; g.fillText(v ? String(v * 1000 | 0) : '0 mAU', L - 7, Y(v)); });
     g.textAlign = 'center'; g.textBaseline = 'top';
-    [0, 5, 10, 15, 20].forEach(v => { g.strokeStyle = '#c4cfda'; g.beginPath(); g.moveTo(X(v) + .5, H - B); g.lineTo(X(v) + .5, H - B + 4); g.stroke(); g.fillStyle = '#75849b'; g.fillText(v === 20 ? '20 min' : String(v), v === 20 ? X(v) - 12 : X(v), H - B + 7); });
+    [0, 5, 10, 15, 20].forEach(v => { g.strokeStyle = '#c4cfda'; g.beginPath(); g.moveTo(X(v) + .5, H - B); g.lineTo(X(v) + .5, H - B + 4); g.stroke(); g.fillStyle = '#64748b'; g.fillText(v === 20 ? '20 min' : String(v), v === 20 ? X(v) - 12 : X(v), H - B + 7); });
     const N = 560, aImp = imp.map(() => 0);
     for (let i = 0; i <= N; i++) { const t = i / N * TMAX; imp.forEach((q, j) => { aImp[j] += pkf(t, q[0], q[1], .11, .15); }); }
     const sumImp = aImp.reduce((s, v) => s + v, 0) || 1;
@@ -370,12 +370,12 @@ const coaFig = (() => {
     g.strokeStyle = C.plasma; g.lineWidth = 1.6; g.lineJoin = 'round'; g.stroke();
     imp.forEach((q, j) => {
       const pct = (100 - purity) * aImp[j] / sumImp; if (pct < .02) return;
-      g.fillStyle = '#75849b'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = `9px ${FONT}`;
+      g.fillStyle = '#64748b'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = `9px ${FONT}`;
       g.fillText(pct.toFixed(2) + '%', X(q[0]), Y(q[1]) - 6);
     });
     const px = X(rt), left = px > W * .6; g.textAlign = left ? 'right' : 'left'; g.textBaseline = 'alphabetic';
     g.fillStyle = C.ink; g.font = `600 12px ${FONT}`; g.fillText(`${purity.toFixed(2)} area%`, px + (left ? -12 : 12), Y(.84));
-    g.fillStyle = '#75849b'; g.font = `10px ${FONT}`; g.fillText(`RT ${rt.toFixed(2)} min`, px + (left ? -12 : 12), Y(.84) + 14);
+    g.fillStyle = '#64748b'; g.font = `10px ${FONT}`; g.fillText(`RT ${rt.toFixed(2)} min`, px + (left ? -12 : 12), Y(.84) + 14);
   }
   if (cv) new ResizeObserver(() => { if (last) draw(last[0], last[1]); }).observe(cv);
   return { draw };

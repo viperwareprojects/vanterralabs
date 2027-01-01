@@ -9,18 +9,18 @@
 <meta name="description" content="Internal lab console: import an instrument chromatogram export, integrate peaks, compare against the compound's reference profile, and assemble a batch record.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Mona+Sans:wdth,wght@118,500..600&display=swap">
 <style>
 :root{
   color-scheme:light;
   --void:#f8fafc; --hull:#ffffff; --hull-2:#f1f5f9; --rim:#e2e8f0; --rim-hi:#cbd5e1;
-  --ink:#0f172a; --ink-2:#5b6b82; --ink-3:#75849b;
-  --plasma:#035db8; --plasma-deep:#024a93; --uv:#2b84e0; --phos:#07ba53;
+  --ink:#0f172a; --ink-2:#475569; --ink-3:#64748b;
+  --plasma:#0f172a; --plasma-deep:#2b374d; --uv:#64748b; --phos:#07ba53;
   --pass:#00752d; --flag:#a86708; --fail:#c9213f;
-  --measured:#035db8; --reference:#00752d;
-  --f-display:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --f-body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --f-data:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --measured:#0f172a; --reference:#00752d;
+  --f-display:'Mona Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-body:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-data:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
   --nav-h:60px;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -111,7 +111,7 @@ table.peaks .x:hover{color:var(--fail);border-color:var(--fail)}
 .actions .why{font-size:.78rem;color:var(--ink-3)}
 
 /* CoA preview (document style, like verify.html) */
-#coaPrev{--ink:#0f172a;--ink-2:#5b6b82;--ink-3:#75849b;--rim:#e2e8f0;--rim-hi:#cbd5e1;--hull:#ffffff;--hull-2:#edf0f4;color:var(--ink);margin-top:26px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;padding:30px 34px;box-shadow:0 1px 10px rgba(15,23,42,.05)}
+#coaPrev{--ink:#0f172a;--ink-2:#475569;--ink-3:#64748b;--rim:#e2e8f0;--rim-hi:#cbd5e1;--hull:#ffffff;--hull-2:#edf0f4;color:var(--ink);margin-top:26px;border:1px solid #cbd5e1;border-radius:4px;background:#fff;padding:30px 34px;box-shadow:0 1px 10px rgba(15,23,42,.05)}
 #coaPrev header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:12px}
 #coaPrev header h3{font-size:1rem;letter-spacing:.04em}
 #coaPrev header .note{letter-spacing:.14em}
@@ -1016,16 +1016,16 @@ function drawCoa(rec) {
   const X = v => L + v / tMax * (W - L - R), Y = v => H - B - Math.min(v / yMax, 1.02) * (H - T - B);
   g.clearRect(0, 0, W, H); g.font = `9px ${FONT}`; g.lineWidth = 1;
   g.textAlign = 'right'; g.textBaseline = 'middle';
-  for (let i = 0; i <= 2; i++) { const v = yMax / 1.08 * i / 2; g.strokeStyle = i ? '#eaeff4' : '#c4cfda'; g.beginPath(); g.moveTo(L, Y(v) + .5); g.lineTo(W - R, Y(v) + .5); g.stroke(); g.fillStyle = '#75849b'; g.fillText(i ? String(Math.round(v)) : '0 mAU', L - 6, Y(v)); }
+  for (let i = 0; i <= 2; i++) { const v = yMax / 1.08 * i / 2; g.strokeStyle = i ? '#eaeff4' : '#c4cfda'; g.beginPath(); g.moveTo(L, Y(v) + .5); g.lineTo(W - R, Y(v) + .5); g.stroke(); g.fillStyle = '#64748b'; g.fillText(i ? String(Math.round(v)) : '0 mAU', L - 6, Y(v)); }
   g.textAlign = 'center'; g.textBaseline = 'top';
-  for (let v = 0; v <= tMax; v += 5) { g.strokeStyle = '#c4cfda'; g.beginPath(); g.moveTo(X(v) + .5, H - B); g.lineTo(X(v) + .5, H - B + 4); g.stroke(); g.fillStyle = '#75849b'; g.fillText(String(v), X(v), H - B + 6); }
+  for (let v = 0; v <= tMax; v += 5) { g.strokeStyle = '#c4cfda'; g.beginPath(); g.moveTo(X(v) + .5, H - B); g.lineTo(X(v) + .5, H - B + 4); g.stroke(); g.fillStyle = '#64748b'; g.fillText(String(v), X(v), H - B + 6); }
   g.beginPath();
   for (let i = 0; i < t.length; i++) { const x = X(t[i]), yy = Y(y[i]); i ? g.lineTo(x, yy) : g.moveTo(x, yy); }
   g.strokeStyle = '#15181c'; g.lineWidth = 1.4; g.lineJoin = 'round'; g.stroke();
   g.textAlign = 'center';
   for (const p of rec.integration.peaks) {
     if (p.assignment === 'excluded' || (!p.main && p.areaPct < .05)) continue;
-    g.fillStyle = p.main ? '#15181c' : '#75849b';
+    g.fillStyle = p.main ? '#15181c' : '#64748b';
     g.font = p.main ? `600 10px ${FONT}` : `8px ${FONT}`;
     g.fillText(p.areaPct.toFixed(2) + '%', X(p.rtMin), Math.max(T + 9, Y(p.heightMau) - 13));
   }
@@ -1468,16 +1468,16 @@ function drawCert(rec) {
   const W = 1400, H = 1980, cvp = document.createElement('canvas');
   cvp.width = W; cvp.height = H;
   const g = cvp.getContext('2d');
-  const M = 100, ink = '#15161c', sub = '#5b6b82', faint = '#75849b', plasma = '#024a93';
+  const M = 100, ink = '#15161c', sub = '#475569', faint = '#64748b', plasma = '#2b374d';
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
   let y = M + 24;
   g.drawImage(certLogo, M, y - 46, 440, 440 * certLogo.naturalHeight / certLogo.naturalWidth);
-  g.fillStyle = faint; g.font = '500 16px "Manrope", monospace';
+  g.fillStyle = faint; g.font = '500 16px "Hanken Grotesk", monospace';
   g.textAlign = 'right'; g.fillText('ANALYTICAL TESTING LABORATORY', W - M, y - 20); g.textAlign = 'left';
   y += 72;
-  g.fillStyle = ink; g.font = '700 52px Montserrat, sans-serif';
+  g.fillStyle = ink; g.font = '700 50px "Mona Sans", sans-serif';
   g.fillText('Certificate of analysis', M, y);
-  g.textAlign = 'right'; g.font = '500 30px "Manrope", monospace'; g.fillStyle = '#34393f';
+  g.textAlign = 'right'; g.font = '500 30px "Hanken Grotesk", monospace'; g.fillStyle = '#34393f';
   g.fillText(rec.reportId, W - M, y); g.textAlign = 'left';
   y += 26;
   g.fillStyle = plasma; g.fillRect(M, y, W - 2 * M, 4); y += 48;
@@ -1489,8 +1489,8 @@ function drawCert(rec) {
   const colW = (W - 2 * M) / 2;
   meta2.forEach(([k, v], i) => {
     const mx = M + (i % 2) * colW, my = y + Math.floor(i / 2) * 74;
-    g.fillStyle = faint; g.font = '500 15px "Manrope", monospace'; g.fillText(k, mx, my);
-    g.fillStyle = ink; g.font = '600 24px "Manrope", sans-serif';
+    g.fillStyle = faint; g.font = '500 15px "Hanken Grotesk", monospace'; g.fillText(k, mx, my);
+    g.fillStyle = ink; g.font = '600 24px "Hanken Grotesk", sans-serif';
     let vv = String(v); while (vv.length > 1 && g.measureText(vv).width > colW - 40) vv = vv.slice(0, -2) + '…';
     g.fillText(vv, mx, my + 30);
   });
@@ -1507,26 +1507,26 @@ function drawCert(rec) {
   }
   g.strokeStyle = plasma; g.lineWidth = 2.4; g.lineJoin = 'round'; g.stroke();
   const main = rec.integration.peaks.find(pp => pp.main);
-  g.fillStyle = sub; g.font = '500 17px "Manrope", monospace';
+  g.fillStyle = sub; g.font = '500 17px "Hanken Grotesk", monospace';
   g.fillText('RP-HPLC · UV 214 nm · 0–' + tMax.toFixed(1) + ' min', cb.x + 14, cb.y + cb.h + 30);
   if (main) {
-    g.textAlign = 'right'; g.fillStyle = ink; g.font = '600 19px "Manrope", monospace';
+    g.textAlign = 'right'; g.fillStyle = ink; g.font = '600 19px "Hanken Grotesk", monospace';
     g.fillText('main peak RT ' + main.rtMin.toFixed(2) + ' min · ' + (main.areaPct != null ? main.areaPct.toFixed(2) + ' area%' : ''), cb.x + cb.w - 10, cb.y + cb.h + 30);
     g.textAlign = 'left';
   }
   y = cb.y + cb.h + 64;
   /* checks table */
-  g.fillStyle = faint; g.font = '500 16px "Manrope", monospace';
+  g.fillStyle = faint; g.font = '500 16px "Hanken Grotesk", monospace';
   g.fillText('RESULTS — CHROMATOGRAPHY SECTION', M, y); y += 14;
   const rows = Object.values(checks).slice(0, 10);
   for (const c of rows) {
     y += 46;
-    g.fillStyle = ink; g.font = '600 21px "Manrope", sans-serif';
+    g.fillStyle = ink; g.font = '600 21px "Hanken Grotesk", sans-serif';
     g.fillText(c.name, M, y);
     g.textAlign = 'right';
-    g.fillStyle = c.pass ? '#0a7f6d' : '#c01640'; g.font = '700 17px "Manrope", monospace';
+    g.fillStyle = c.pass ? '#0a7f6d' : '#c01640'; g.font = '700 17px "Hanken Grotesk", monospace';
     g.fillText(c.pass ? 'PASS' : 'FLAG', W - M, y);
-    g.fillStyle = sub; g.font = '500 17px "Manrope", monospace';
+    g.fillStyle = sub; g.font = '500 17px "Hanken Grotesk", monospace';
     let dv = String(c.detail || ''); while (dv.length > 1 && g.measureText(dv).width > W * .46) dv = dv.slice(0, -2) + '…';
     g.fillText(dv, W - M - 90, y);
     g.textAlign = 'left';
@@ -1537,13 +1537,13 @@ function drawCert(rec) {
   let fy = H - 200;
   const qs = 170, qx = W - M - qs;
   g.imageSmoothingEnabled = false; g.drawImage(certQr, qx, fy - 34, qs, qs); g.imageSmoothingEnabled = true;
-  g.fillStyle = ink; g.font = '600 16px "Manrope", sans-serif'; g.textAlign = 'center';
+  g.fillStyle = ink; g.font = '600 16px "Hanken Grotesk", sans-serif'; g.textAlign = 'center';
   g.fillText('vanterralabs.com', qx + qs / 2, fy + qs - 16); g.textAlign = 'left';
-  g.fillStyle = faint; g.font = '500 15px "Manrope", monospace';
+  g.fillStyle = faint; g.font = '500 15px "Hanken Grotesk", monospace';
   g.fillText('SOURCE DATA SHA-256 (' + (rec.source.name || '') + ')', M, fy); fy += 26;
-  g.fillStyle = '#444a4f'; g.font = '500 17px "Manrope", monospace';
+  g.fillStyle = '#444a4f'; g.font = '500 17px "Hanken Grotesk", monospace';
   g.fillText(rec.source.sha256, M, fy); fy += 40;
-  g.fillStyle = faint; g.font = 'italic 16px "Manrope", sans-serif';
+  g.fillStyle = faint; g.font = 'italic 16px "Hanken Grotesk", sans-serif';
   g.fillText('Results apply to the sample tested. Analytical testing is not a safety, efficacy, or regulatory approval.', M, fy); fy += 24;
   g.fillText('Issued ' + new Date().toISOString().slice(0, 10) + ' · verify at ' + location.host + '/verify', M, fy);
   return cvp;

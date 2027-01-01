@@ -1,32 +1,37 @@
 /* Vanterra Labs — shared public-site chrome: type, buttons, header, footer.
    Loaded after each page's own <style>, which supplies the colour tokens. */
-body{background:linear-gradient(180deg,#fff 0,#fff 120px,#e9f1fa 620px,#fff 1250px) no-repeat,#fff;letter-spacing:-.01em}
-h1,h2,h3,.h1,.h2{font-weight:600;letter-spacing:-.02em;line-height:1.18}
-.h1{font-size:clamp(1.9rem,4vw,2.6rem)}
-.h1 .grad,.grad{background:none;color:var(--plasma);-webkit-text-fill-color:currentColor}
-.tag{display:inline-flex;align-items:center;gap:.6em;font-size:.78rem;font-weight:600;letter-spacing:0;text-transform:none;color:var(--plasma);background:#eff6ff;border:1px solid #cfe1f5;border-radius:999px;padding:.35em .95em;justify-self:start}
+body{background:linear-gradient(180deg,rgba(248,250,252,0) 55%,#f8fafc) 0 0/100% 920px no-repeat,url(/img/brand-bg.webp) 50% 0/max(100%,1470px) 920px no-repeat,#f8fafc;letter-spacing:-.005em}
+h1,h2,h3,.h1,.h2{font-weight:500;font-stretch:118%;letter-spacing:-.04em;line-height:1.06}
+h3{letter-spacing:-.025em;line-height:1.2}
+.h1{font-size:clamp(2.1rem,5vw,3.5rem)}
+h2,.h2{font-size:clamp(1.7rem,3.3vw,2.6rem)}
+.h1 .grad,.grad{background:none;color:inherit;-webkit-text-fill-color:currentColor}
+.tag{display:inline-flex;align-items:center;gap:.6em;font-size:.84rem;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink-2);justify-self:start}
 .head .tag,.center .tag{justify-self:center}
 .note,.flabel,.badges{letter-spacing:0}
 .note{font-size:.78rem}
-.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.tag::before{content:"";width:16px;height:9px;background:var(--ink);clip-path:polygon(0 0,31% 0,31% 62%,52% 62%,74% 0,100% 0,62% 100%,28% 100%,28% 66%)}
 
-.btn{border-radius:8px;letter-spacing:-.01em}
+.btn{border-radius:5px;letter-spacing:0;font-weight:500}
 .btn:hover{filter:none;background:var(--plasma-deep)}
-.btn.ghost{border:1px solid #dbe3ed}
-.btn.ghost:hover{background:#f3f7fc}
+.btn.ghost{border:1px solid #b8c4d4;background:rgba(255,255,255,.45)}
+.btn.ghost:hover{background:#fff}
+
+/* every page shares the header's left and right edges */
+.wrap{max-width:max(1320px,min(84vw,1680px))}
 
 /* header */
-.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid transparent}
-.nav .wrap{position:relative;max-width:1088px;display:flex;align-items:center;gap:16px;height:var(--nav-h)}
+.nav{position:sticky;top:0;z-index:50;background:rgba(248,250,252,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);transition:background .25s}
+.nav .wrap{position:relative;display:flex;align-items:center;gap:16px;height:var(--nav-h)}
 .brand{display:inline-flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font:600 1.06rem/1 var(--f-display);letter-spacing:-.02em;white-space:nowrap}
 .logo{display:block;flex:none;height:auto}
 .links{display:none}
-.links a{color:#475569;text-decoration:none;font-weight:500}
+.links a{color:var(--ink);text-decoration:none;font-weight:500}
 .navctas{display:flex;gap:8px;align-items:center;margin-left:auto}
 .navctas .btn{padding:.62em 1.15em;font-size:.86rem}
 .nico{position:relative;width:38px;height:38px;border-radius:8px;display:grid;place-items:center;color:#475569;flex:none}
 .nico svg{width:19px;height:19px}
-.nico:hover{background:#eff6ff;color:var(--plasma)}
+.nico:hover{background:#eef1f6;color:var(--plasma)}
 /* the account icon stands in for the login button once signed in */
 .navctas [data-accticon]{display:none}
 .navctas:has([data-signin][hidden]) [data-accticon]{display:grid}
@@ -41,9 +46,9 @@ h1,h2,h3,.h1,.h2{font-weight:600;letter-spacing:-.02em;line-height:1.18}
 .sheet-ctas{display:none}
 @media(min-width:960px){
   .menu{display:none}
-  .links{display:flex;align-items:center;gap:26px;position:absolute;left:50%;transform:translateX(-50%)}
-  .links a{font-size:.88rem;padding:6px 0;white-space:nowrap}
-  .links a:hover,.links a[aria-current]{color:var(--plasma)}
+  .links{display:flex;align-items:center;gap:30px;margin-left:clamp(16px,4vw,64px)}
+  .links a{font-size:.92rem;padding:6px 0;white-space:nowrap}
+  .links a:hover,.links a[aria-current]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
 }
 @media(min-width:960px) and (max-width:1079px){
   .links{gap:16px}
@@ -61,19 +66,23 @@ h1,h2,h3,.h1,.h2{font-weight:600;letter-spacing:-.02em;line-height:1.18}
   .links.open .sheet-ctas .btn.ghost{color:var(--ink)}
 }
 
-/* footer */
-footer{border:0;margin:0;padding:64px 20px 40px;background:linear-gradient(180deg,rgba(233,241,250,0),#e9f1fa 45%,#fff)}
-footer .fcard{max-width:1024px;margin-inline:auto;background:rgba(255,255,255,.86);border:1px solid #fff;border-radius:16px;box-shadow:0 20px 60px -30px rgba(15,60,110,.28);padding:clamp(24px,4vw,40px)}
-footer .fgrid{display:grid;gap:32px}
-footer .fabout{display:grid;gap:14px;align-content:start;max-width:44ch}
-footer p{margin:0;color:var(--ink-2);font-size:.84rem;line-height:1.6;max-width:none}
-footer nav{display:grid;grid-template-columns:repeat(3,auto);gap:24px clamp(24px,5vw,60px);justify-content:start}
-footer nav div{display:grid;gap:11px;align-content:start}
-footer nav b{font-size:.76rem;font-weight:600;letter-spacing:.02em;color:var(--ink)}
-footer nav a{color:var(--ink-2);font:500 .84rem var(--f-body);letter-spacing:0;text-transform:none;text-decoration:none}
-footer nav a:hover{color:var(--plasma)}
-footer .fbase{margin-top:32px;padding-top:20px;border-top:1px solid #cddcec;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
-footer .fbase p{font-size:.76rem}
-@media(min-width:800px){footer .fgrid{grid-template-columns:1fr auto}}
+/* footer: the dark side of the brand gradient */
+footer{border:0;margin:0;padding:0 clamp(10px,1.4vw,20px) clamp(10px,1.4vw,20px)}
+footer .fcard{max-width:1720px;margin-inline:auto;color:#fff;border-radius:16px;padding:clamp(32px,5vw,72px) clamp(22px,5vw,72px) 28px;
+  background:radial-gradient(90% 130% at 0 0,rgba(148,163,184,.95),rgba(100,116,139,.6) 32%,transparent 68%),radial-gradient(60% 90% at 100% 100%,rgba(71,85,105,.75),transparent 70%),#0f172a}
+footer .fgrid{display:grid;gap:44px}
+footer .fabout{display:grid;gap:22px;align-content:start;max-width:52ch}
+footer .logo{width:min(300px,70vw)}
+footer p{margin:0;color:#dbe2ec;font-size:.9rem;line-height:1.6;max-width:none}
+footer nav{display:grid;grid-template-columns:repeat(3,auto);gap:28px clamp(28px,5vw,72px);justify-content:start}
+footer nav div{display:grid;gap:12px;align-content:start}
+footer nav b{font-size:.84rem;font-weight:500;color:#aebacb}
+footer nav a{color:#fff;font:500 .94rem var(--f-body);letter-spacing:0;text-transform:none;text-decoration:none}
+footer nav a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+footer :focus-visible{outline-color:#fff}
+footer .fbase{margin-top:clamp(40px,6vw,88px);padding-top:20px;border-top:1px solid rgba(255,255,255,.2);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer .fbase a{color:#fff}
+footer .fbase p{font-size:.82rem;color:#aebacb}
+@media(min-width:860px){footer .fgrid{grid-template-columns:1fr auto}}
 @media(max-width:479px){footer nav{grid-template-columns:repeat(2,auto)}}
 @media print{body.print-coa .nav,body.print-coa footer{display:none!important}}
