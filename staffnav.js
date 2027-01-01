@@ -47,7 +47,6 @@
   /* desktop rail — visual twin of the portal's .sidebar */
   .staffnav{position:fixed;left:0;top:0;bottom:0;width:248px;z-index:40;display:flex;flex-direction:column;gap:18px;padding:18px 14px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;background:var(--hull,#15191d);border-right:1px solid var(--rim,#24292f);overflow-y:auto}
   .staffnav .snbrand{display:inline-flex;align-items:center;gap:.3em;color:var(--ink,#0f172a);text-decoration:none;font-family:var(--f-display,'Montserrat',sans-serif);font-weight:700;letter-spacing:-.01em;font-size:1rem;white-space:nowrap;padding:0 8px}
-  .staffnav .snbrand em{font-style:normal;color:var(--plasma,#035db8)}
   .staffnav .snbrand .snsub{font-family:var(--f-data,monospace);font-size:.62rem;font-weight:500;letter-spacing:.14em;color:var(--ink-3,#6c757e);text-transform:uppercase}
   .staffnav .sngroups{display:flex;flex-direction:column;gap:18px}
   .staffnav .sntitle{font-family:var(--f-data,monospace);font-size:.62rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3,#6c757e);padding:0 10px;margin:0 0 4px}
@@ -72,7 +71,7 @@
   nav.className = 'staffnav';
   nav.setAttribute('aria-label', 'Staff');
   nav.innerHTML =
-    '<a class="snbrand" href="/portal#/orders">Vanterra <em>Labs</em> <span class="snsub">Ops</span></a>' +
+    '<a class="snbrand" href="/portal#/orders"><img class="logo" src="/img/logo.svg" alt="Vanterra Labs" width="150" height="13"> <span class="snsub">Ops</span></a>' +
     '<div class="sngroups">' +
     GROUPS.map(g =>
       `<div><p class="sntitle">${g.title}</p><ul>${g.items.map(([href, label, icon, onMobile]) =>

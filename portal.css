@@ -32,7 +32,7 @@ button{font:inherit;color:inherit}
 .content{flex:1;min-width:0;display:flex;flex-direction:column}
 .view{flex:1;min-width:0;width:100%;max-width:1480px;padding:22px clamp(16px,3vw,36px) calc(40px + var(--bottom-bar) + env(safe-area-inset-bottom,0px))}
 .brand{display:inline-flex;align-items:center;gap:.3em;color:var(--ink);text-decoration:none;font-family:var(--f-display);font-weight:700;letter-spacing:-.01em;font-size:1rem;white-space:nowrap}
-.brand em{font-style:normal;color:var(--plasma)}
+.logo{display:block;flex:none;height:auto}
 .brand-sub{font-family:var(--f-data);font-size:.62rem;font-weight:500;letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase}
 .side-foot{margin-top:auto;padding:0 8px}
 

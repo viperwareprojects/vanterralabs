@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lab console · Results entry · Vanterra Labs</title>
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <meta name="description" content="Internal lab console: import an instrument chromatogram export, integrate peaks, compare against the compound's reference profile, and assemble a batch record.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,7 +46,7 @@ a{color:var(--plasma)}
 .nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--void) 85%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--rim)}
 .nav .wrap{max-width:1240px;display:flex;align-items:center;gap:18px;height:var(--nav-h)}
 .brand{display:inline-flex;align-items:center;gap:.3em;color:var(--ink);text-decoration:none;font-family:var(--f-display);font-weight:700;letter-spacing:-.01em;font-size:1rem;white-space:nowrap;margin-right:auto}
-.brand em{font-style:normal;color:var(--plasma)}
+.logo{display:block;flex:none;height:auto}
 .navlinks{display:flex;gap:18px}
 .navlinks a{font-family:var(--f-data);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);text-decoration:none}
 .navlinks a:hover{color:var(--ink)}
@@ -123,6 +125,7 @@ table.peaks .x:hover{color:var(--fail);border-color:var(--fail)}
 #coaPrev dl div{display:flex;gap:8px;font-size:.8rem}
 #coaPrev dt{color:var(--ink-3);flex:none}
 #coaPrev dd{margin:0;font-family:var(--f-data);font-size:.76rem;color:var(--ink)}
+#coaPrev .qr{margin:18px 0 0 auto;width:max-content;display:grid;justify-items:center;gap:2px;font:600 .68rem var(--f-body);break-inside:avoid}
 #coaPrev .figcap{font-size:.74rem;color:var(--ink-2);margin-top:8px;line-height:1.6}
 #coaPrev table.spec{width:100%;border-collapse:collapse;margin-top:16px;font-size:.78rem}
 #coaPrev table.spec th{font-family:var(--f-data);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:500;text-align:left;padding:6px 10px;border-bottom:1.5px solid var(--ink)}
@@ -133,8 +136,8 @@ table.peaks .x:hover{color:var(--fail);border-color:var(--fail)}
 @media print{
   body>*{display:none!important}
   body>main{display:block!important}
-  main>*{display:none!important}
-  main #printHost{display:block!important}
+  main :not(:has(#printHost)):not(#printHost):not(#printHost *){display:none!important}
+  main .card:has(#printHost){border:0;box-shadow:none;padding:0;background:none}
   #coaPrev{border:0;box-shadow:none;padding:0}
 }
 </style>
@@ -142,7 +145,7 @@ table.peaks .x:hover{color:var(--fail);border-color:var(--fail)}
 </head>
 <body>
 <nav class="nav"><div class="wrap">
-  <a class="brand" href="/">Vanterra <em>Labs</em></a>
+  <a class="brand" href="/"><img class="logo" src="/img/logo.svg" alt="Vanterra Labs" width="150" height="13"></a>
   <div class="navlinks">
     <a href="/verify">Verify COA</a>
     <a href="/submit">Submit</a>
@@ -311,7 +314,7 @@ table.peaks .x:hover{color:var(--fail);border-color:var(--fail)}
     <div id="printHost">
       <article id="coaPrev" hidden>
         <header>
-          <h3>VANTERRA LABS · CERTIFICATE OF ANALYSIS — CHROMATOGRAPHY SECTION</h3>
+          <div><img class="logo" src="/img/logo.svg" alt="Vanterra Labs" width="220" height="19"><h3 style="margin-top:10px">CERTIFICATE OF ANALYSIS — CHROMATOGRAPHY SECTION</h3></div>
           <span class="note" id="coaId"></span>
         </header>
         <div class="metarow">
@@ -327,6 +330,7 @@ table.peaks .x:hover{color:var(--fail);border-color:var(--fail)}
         </table>
         <canvas id="coaFig"></canvas>
         <p class="figcap" id="coaCap"></p>
+        <figure class="qr"><img src="/img/qr.svg" alt="QR code for vanterralabs.com" width="92" height="92"><figcaption>vanterralabs.com</figcaption></figure>
       </article>
     </div>
   </section>
@@ -1455,6 +1459,11 @@ function b64FromBuf(buf) {
    was opened from the portal, otherwise the generic chromatography panel */
 const pubPanelName = () => (Q.get('svc') || '').trim() || 'Chromatography';
 
+const certLogo = new Image();
+certLogo.src = '/img/logo.svg';
+const certQr = new Image(); // opens https://vanterralabs.com
+certQr.src = '/img/qr.svg';
+
 function drawCert(rec) {
   const W = 1400, H = 1980, cvp = document.createElement('canvas');
   cvp.width = W; cvp.height = H;
@@ -1462,11 +1471,10 @@ function drawCert(rec) {
   const M = 100, ink = '#15161c', sub = '#5b6b82', faint = '#75849b', plasma = '#024a93';
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
   let y = M + 24;
-  g.fillStyle = plasma; g.font = '600 24px "Manrope", monospace';
-  g.fillText('VANTERRA LABS', M, y);
+  g.drawImage(certLogo, M, y - 46, 440, 440 * certLogo.naturalHeight / certLogo.naturalWidth);
   g.fillStyle = faint; g.font = '500 16px "Manrope", monospace';
-  g.textAlign = 'right'; g.fillText('ANALYTICAL TESTING LABORATORY', W - M, y); g.textAlign = 'left';
-  y += 62;
+  g.textAlign = 'right'; g.fillText('ANALYTICAL TESTING LABORATORY', W - M, y - 20); g.textAlign = 'left';
+  y += 72;
   g.fillStyle = ink; g.font = '700 52px Montserrat, sans-serif';
   g.fillText('Certificate of analysis', M, y);
   g.textAlign = 'right'; g.font = '500 30px "Manrope", monospace'; g.fillStyle = '#34393f';
@@ -1527,6 +1535,10 @@ function drawCert(rec) {
   }
   /* footer */
   let fy = H - 200;
+  const qs = 170, qx = W - M - qs;
+  g.imageSmoothingEnabled = false; g.drawImage(certQr, qx, fy - 34, qs, qs); g.imageSmoothingEnabled = true;
+  g.fillStyle = ink; g.font = '600 16px "Manrope", sans-serif'; g.textAlign = 'center';
+  g.fillText('vanterralabs.com', qx + qs / 2, fy + qs - 16); g.textAlign = 'left';
   g.fillStyle = faint; g.font = '500 15px "Manrope", monospace';
   g.fillText('SOURCE DATA SHA-256 (' + (rec.source.name || '') + ')', M, fy); fy += 26;
   g.fillStyle = '#444a4f'; g.font = '500 17px "Manrope", monospace';
@@ -1542,6 +1554,7 @@ $('#publishCert').addEventListener('click', async () => {
   try {
     msg.textContent = 'Rendering certificate…';
     const rec = buildRecord();
+    await Promise.all([certLogo.decode(), certQr.decode()]); // never issue a certificate without the logo and QR code
     const cvp = drawCert(rec);
     const pngBlob = await new Promise(res => cvp.toBlob(res, 'image/png'));
     const pngBase64 = b64FromBuf(await pngBlob.arrayBuffer());

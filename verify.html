@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Verify COA · Vanterra Labs</title>
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <meta name="description" content="Verify a Vanterra Labs certificate of analysis. Enter the report ID printed on a certificate to retrieve the results it was issued with.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700&display=swap">
@@ -64,9 +66,7 @@ input:focus-visible{outline:2px solid var(--plasma);outline-offset:0;border-colo
 .paper{background:#fff;border:1px solid var(--rim);border-radius:12px;padding:clamp(18px,3.4vw,32px);display:grid;gap:18px;box-shadow:0 14px 34px -22px rgba(15,23,42,.35);color:var(--ink)}
 .p-head{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--plasma);padding-bottom:14px}
 .p-brand{display:flex;gap:10px;align-items:center;color:var(--plasma)}
-.p-brand>div{display:grid;gap:2px}
-.p-name{font-family:var(--f-display);font-weight:700;font-size:.98rem;letter-spacing:.02em;color:var(--ink)}
-.p-name em{font-style:normal;color:var(--plasma)}
+.p-brand>div{display:grid;gap:8px}
 .p-sub{font-family:var(--f-data);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
 .p-doc{display:grid;gap:3px;justify-items:end;text-align:right}
 .p-title{font-family:var(--f-display);font-weight:600;font-size:1.06rem}
@@ -95,6 +95,8 @@ input:focus-visible{outline:2px solid var(--plasma);outline-offset:0;border-colo
   .coa-rows .res{grid-column:2/-1;grid-row:3}
   .coa-rows .ok{grid-column:3;grid-row:1}
 }
+.qr{margin:0;display:grid;justify-items:center;gap:2px;font:600 .68rem var(--f-body);color:var(--ink)}
+.qr img{display:block}
 .p-foot{display:flex;flex-wrap:wrap;gap:18px 28px;justify-content:space-between;align-items:flex-end;border-top:1px solid var(--rim);padding-top:16px}
 .p-sig{display:grid;gap:4px;justify-items:start}
 .p-ink{color:var(--ink-2)}
@@ -114,8 +116,12 @@ input:focus-visible{outline:2px solid var(--plasma);outline-offset:0;border-colo
   body.print-coa{background:#fff}
   body.print-coa #verify{padding:0;background:#fff}
   body.print-coa .split{display:block}
+  body.print-coa .coa-rows{display:block;overflow:visible;background:none}
+  body.print-coa .coa-rows>*{break-inside:avoid;border-bottom:1px solid var(--rim)}
+  body.print-coa .p-foot,body.print-coa .qr{break-inside:avoid}
   body.print-coa .coa{padding:0;border:0;background:none;box-shadow:none}
-  body.print-coa .paper{box-shadow:none;border:0;border-radius:0;padding:0}
+  body.print-coa .paper{display:block;box-shadow:none;border:0;border-radius:0;padding:0}
+  body.print-coa .paper>*+*{margin-top:16px}
 }
 </style>
 <style>
@@ -150,7 +156,7 @@ input:focus-visible{outline:2px solid var(--plasma);outline-offset:0;border-colo
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="Vanterra Labs home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#035db8"/><path d="M5.5 8.5h2.2c1.5 0 2.6 9.5 5.3 9.5s3.8-9.5 5.3-9.5h2.2" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg><span>Vanterra <em>Labs</em></span></a>
+    <a class="brand" href="/" aria-label="Vanterra Labs home"><img class="logo" src="/img/logo.svg" alt="Vanterra Labs" width="172" height="14"></a>
     <nav class="links" id="navlinks" aria-label="Site">
       <a href="/#services">Testing Services</a>
       <a href="/submit">Submit Samples</a>
@@ -193,8 +199,7 @@ input:focus-visible{outline:2px solid var(--plasma);outline-offset:0;border-colo
           <div class="paper">
             <header class="p-head">
               <div class="p-brand">
-                <svg width="30" height="30" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#035db8"/><path d="M5.5 8.5h2.2c1.5 0 2.6 9.5 5.3 9.5s3.8-9.5 5.3-9.5h2.2" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg>
-                <div><span class="p-name">Vanterra <em>Labs</em></span><span class="p-sub">Analytical testing laboratory</span></div>
+                <div><img class="logo" src="/img/logo.svg" alt="Vanterra Labs" width="236" height="20"><span class="p-sub">Analytical testing laboratory</span></div>
               </div>
               <div class="p-doc">
                 <span class="p-title">Certificate of analysis</span>
@@ -214,6 +219,7 @@ input:focus-visible{outline:2px solid var(--plasma);outline-offset:0;border-colo
                 <span class="p-sigdate" id="coaIssued">Issued 2026-11-04</span>
               </div>
               <div class="fp"><canvas id="fpCanvas" width="56" height="56" aria-hidden="true"></canvas><div><span class="flabel" style="margin:0">Report fingerprint · SHA-256</span><code id="fpHex">computing</code></div></div>
+              <figure class="qr"><img src="/img/qr.svg" alt="QR code for vanterralabs.com" width="92" height="92"><figcaption>vanterralabs.com</figcaption></figure>
             </div>
             <p class="p-fine">Illustrative example certificate with generated data. Results apply to the samples submitted. Analytical testing is not regulatory approval and does not establish that any material is safe or effective for human or veterinary use.</p>
           </div>
@@ -227,8 +233,7 @@ input:focus-visible{outline:2px solid var(--plasma);outline-offset:0;border-colo
             <div class="rec-banner" id="recBanner"></div>
             <header class="p-head">
               <div class="p-brand">
-                <svg width="30" height="30" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#035db8"/><path d="M5.5 8.5h2.2c1.5 0 2.6 9.5 5.3 9.5s3.8-9.5 5.3-9.5h2.2" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg>
-                <div><span class="p-name">Vanterra <em>Labs</em></span><span class="p-sub">Analytical testing laboratory</span></div>
+                <div><img class="logo" src="/img/logo.svg" alt="Vanterra Labs" width="236" height="20"><span class="p-sub">Analytical testing laboratory</span></div>
               </div>
               <div class="p-doc">
                 <span class="p-title">Certificate record</span>
@@ -260,7 +265,7 @@ input:focus-visible{outline:2px solid var(--plasma);outline-offset:0;border-colo
   <div class="fcard">
     <div class="fgrid">
       <div class="fabout">
-        <a class="brand" href="/"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#035db8"/><path d="M5.5 8.5h2.2c1.5 0 2.6 9.5 5.3 9.5s3.8-9.5 5.3-9.5h2.2" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg><span>Vanterra <em>Labs</em></span></a>
+        <a class="brand" href="/"><img class="logo" src="/img/logo.svg" alt="Vanterra Labs" width="172" height="14"></a>
         <p>Analytical testing for research-use-only materials. Results apply to the samples submitted and do not constitute approval for human or veterinary use.</p>
       </div>
       <nav aria-label="Footer">

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Certificate admin · Vanterra Labs</title>
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700&display=swap">
 <style>
@@ -24,7 +26,7 @@ h1,h2{font-family:var(--f-display);letter-spacing:-.01em;margin:0}
 h1{font-size:1.5rem}h2{font-size:1.1rem;margin-bottom:12px}
 a{color:var(--plasma)}
 .brand{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em;font-size:1rem;color:var(--ink);text-decoration:none}
-.brand em{font-style:normal;color:var(--plasma)}
+.logo{display:block;flex:none;height:auto}
 .card{background:var(--hull);border:1px solid var(--rim);border-radius:14px;padding:20px;margin-top:18px}
 label.f{display:grid;gap:5px;font-weight:600;font-size:.86rem;margin-bottom:12px}
 label.f small{font-weight:400;color:var(--ink-3)}
@@ -67,7 +69,7 @@ td .mono{font-size:.72rem}
 <body>
 <div class="wrap">
   <div class="topbar">
-    <a class="brand" href="/">Vanterra <em>Labs</em></a>
+    <a class="brand" href="/"><img class="logo" src="/img/logo.svg" alt="Vanterra Labs" width="150" height="13"></a>
     <h1>Certificate admin</h1>
     <button class="btn ghost sm" id="logout" hidden type="button">Lock</button>
   </div>
