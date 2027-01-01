@@ -56,14 +56,15 @@ section{padding-block:clamp(64px,8.5vw,128px)}
 .hero{position:relative;padding:0;margin-top:calc(-1*var(--nav-h));background:#eef1f6;overflow:clip}
 .hero .art{position:absolute;inset:0}
 .hero .art img{width:100%;height:100%;object-fit:cover;object-position:50% 42%;display:block}
+.hero .art::after{content:"";position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(rgba(244,247,251,.9) 45%,transparent)}
 .hero .wrap{position:relative;display:grid;align-content:end;justify-items:start;gap:22px;min-height:clamp(600px,min(60vw,100svh),1300px);padding-block:calc(var(--nav-h) + 40px) clamp(40px,6.4vw,104px)}
 .hero h1{font-size:clamp(2.5rem,4.9vw,5.1rem);line-height:1;max-width:9.2em;text-wrap:balance}
 .hero .lede{max-width:35ch}
 .hero .cta{margin-top:10px}
 @media(min-width:760px){.hero h1{max-width:min(8.6em,46vw)}.hero .lede{max-width:min(37ch,40vw)}}
 @media(max-width:759px){
-  .hero{background:linear-gradient(180deg,#dde4ee 300px,#f8fafc)}
-  .hero .art{position:relative;margin-bottom:-34px}
+  .hero{background:linear-gradient(180deg,#e6ebf2 300px,#f8fafc)}
+  .hero .art{position:relative;margin-bottom:-10px}
   .hero .art img{aspect-ratio:1;height:auto;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
   .hero .wrap{min-height:0;padding-block:0 20px}
 }
@@ -175,7 +176,7 @@ body:not(.scrolled):not(.menu-open) .nav{background:none;-webkit-backdrop-filter
 </header>
 <main id="main">
   <section class="hero">
-    <div class="art"><picture><source media="(max-width:759px)" srcset="/img/hero-sm.webp"><img src="/img/hero.webp" alt="" width="2400" height="1500" fetchpriority="high"></picture></div>
+    <div class="art"><picture><source media="(max-width:759px)" srcset="/img/hero-lab-sm.webp"><img src="/img/hero-lab.webp" alt="Sample vials loaded in a chromatography autosampler" width="2400" height="1424" fetchpriority="high"></picture></div>
     <div class="wrap">
       <h1>Peptide testing you can verify lot by lot</h1>
       <p class="lede">Identity, purity, content and safety testing for research peptides, with one certificate per lot.</p>
@@ -213,7 +214,7 @@ body:not(.scrolled):not(.menu-open) .nav{background:none;-webkit-backdrop-filter
       </div>
       <ul class="svc"><li><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.500l4 4 8-9"/></svg><span>Purity</span><small>RP-HPLC</small></li><li><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.500l4 4 8-9"/></svg><span>Identity</span><small>LC-MS</small></li><li><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.500l4 4 8-9"/></svg><span>Net peptide content</span><small>mg per vial</small></li><li><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.500l4 4 8-9"/></svg><span>Bacterial endotoxins</span><small>USP &lt;85&gt;</small></li><li><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.500l4 4 8-9"/></svg><span>Sterility</span><small>USP &lt;71&gt;</small></li><li><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.500l4 4 8-9"/></svg><span>Heavy metals</span><small>ICP-MS</small></li></ul>
     </div>
-    <div class="wrap"><img class="photo wide" src="/img/lab-autosampler.webp" alt="Sample vials with blue caps loaded in a chromatography autosampler" width="2000" height="1013" loading="lazy"></div>
+    <div class="wrap"><img class="photo wide" src="/img/lab-analyzers.webp" alt="Automated analyzers and a sample refrigerator in a laboratory" width="2000" height="1095" loading="lazy"></div>
   </section>
 
   <section class="band" id="process" aria-labelledby="procT">
