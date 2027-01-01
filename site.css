@@ -20,6 +20,11 @@ h2,.h2{font-size:clamp(1.7rem,3.3vw,2.6rem)}
 /* every page shares the header's left and right edges */
 .wrap{max-width:max(1320px,min(84vw,1680px))}
 
+/* photographs */
+.photo{display:block;width:100%;height:auto;border-radius:12px}
+.photo.wide{aspect-ratio:21/9;object-fit:cover;margin-top:clamp(40px,5vw,72px)}
+@media(max-width:759px){.photo.wide{aspect-ratio:3/2}}
+
 /* header */
 .nav{position:sticky;top:0;z-index:50;background:rgba(248,250,252,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);transition:background .25s}
 .nav .wrap{position:relative;display:flex;align-items:center;gap:16px;height:var(--nav-h)}
